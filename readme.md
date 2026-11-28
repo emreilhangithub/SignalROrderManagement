@@ -169,50 +169,31 @@ Proje geliştirilirken SOLID prensipleri, kod tekrarını azaltma ve sürdürül
 
 ---
 
-## ⚙️ Kurulum
+# ⚙️ Kurulum
 
-Projeyi yerel geliştirme ortamınızda çalıştırmak için aşağıdaki adımları takip edebilirsiniz.
+Projeyi yerel ortamınızda çalıştırmak için:
 
-**1. Repository'yi klonlayın.**
+1. Repository'yi bilgisayarınıza klonlayın.
 
-```bash
-git clone https://github.com/emreilhangithub/SignalROrderManagement.git
-```
+   ```bash
+   git clone https://github.com/emreilhangithub/SignalROrderManagement.git
+   ```
 
-**2. Solution dosyasını açın.**
+2. Solution dosyasını Visual Studio ile açın.
 
-`SignalROrderManagement.sln` dosyasını Visual Studio ile açın ve gerekli NuGet paketlerinin yüklenmesini sağlayın.
+3. `appsettings.json` içerisindeki veritabanı bağlantı ayarlarını kendi ortamınıza göre düzenleyin.
 
-**3. Veritabanı bağlantısını yapılandırın.**
+4. Gerekli NuGet paketlerini yükleyin.
 
-`SignalRApi/appsettings.json` dosyasında bulunan `ConnectionStrings > DefaultConnection` değerini kendi SQL Server ortamınıza göre güncelleyin.
+5. Entity Framework migration işlemlerini uygulayın.
 
-**4. Veritabanını oluşturun.**
+   ```powershell
+   Update-Database
+   ```
 
-Visual Studio'da Package Manager Console penceresini açarak aşağıdaki proje ayarlarını yapın:
+6. API ve UI projelerini çalıştırın.
 
-- **Default Project:** `SignalRDataAccessLayer`
-- **Startup Project:** `SignalRApi`
-
-Ardından projede bulunan mevcut Entity Framework Core migration'larını veritabanına uygulayın:
-
-```powershell
-Update-Database
-```
-
-**5. Projeyi çalıştırın.**
-
-Solution'a sağ tıklayarak **Properties → Startup Project** bölümünü açın.
-
-`Multiple startup projects` seçeneğini etkinleştirin ve aşağıdaki ayarları yapın:
-
-- `SignalRApi` → **Start**
-- `SignalRWebUI` → **Start**
-- Diğer projeler → **None**
-
-Ayarları kaydettikten sonra `F5` tuşuyla API ve kullanıcı arayüzünü aynı anda başlatabilirsiniz.
-
-> **Not:** Veritabanı bağlantı bilgilerinizi kendi ortamınıza göre yapılandırmayı unutmayın. Ortama özel veya hassas bilgileri GitHub üzerinde paylaşmayın.
+> **Not:** Projeyi çalıştırmadan önce veritabanı bağlantı bilgileri, API adresleri ve gerekli konfigürasyonların kontrol edilmesi gerekir. Hassas bilgileri GitHub üzerinde paylaşmayın.
 
 ---
 
