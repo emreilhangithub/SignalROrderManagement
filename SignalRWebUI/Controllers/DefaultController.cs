@@ -43,7 +43,7 @@ namespace SignalRWebUI.Controllers
             {
                 return RedirectToAction("Index", "Default");
             }
-            return View();
+            return RedirectToAction("Index", "Default");
         }
     }
 }
