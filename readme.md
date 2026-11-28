@@ -1,0 +1,250 @@
+# 🍽️ SignalR Restaurant – QR Kodlu Restoran Sipariş Yönetim Sistemi
+
+ASP.NET Core 6 ve ASP.NET Core Web API teknolojileri kullanılarak geliştirilen, restoranların sipariş, masa, rezervasyon ve yönetim süreçlerini dijitalleştirmeyi amaçlayan web tabanlı bir restoran yönetim sistemidir.
+
+Proje, katmanlı mimari (N-Tier Architecture) yaklaşımıyla tasarlanmış olup sürdürülebilir, modüler ve yönetilebilir bir yazılım yapısı hedeflenerek geliştirilmiştir. Backend tarafında oluşturulan Web API servisleri, müşteri ve yönetim arayüzlerinde tüketilerek uygulamanın farklı katmanları arasında veri iletişimi sağlanmıştır.
+
+SignalR teknolojisi sayesinde anlık bildirim, mesajlaşma, sepet işlemleri, masa doluluk durumları ve dashboard istatistikleri gibi gerçek zamanlı işlemler gerçekleştirilmiştir. Ayrıca QR kod, rezervasyon, e-posta gönderimi ve kullanıcı yönetimi gibi özelliklerle restoran operasyonlarının dijital ortamda yönetilmesi hedeflenmiştir.
+
+Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve sürdürülebilir kod geliştirme yaklaşımları gözetilmiştir.
+
+# 📸 Projeden Görseller
+
+## 🖥️ Müşteri Arayüzü
+
+### 🏠 Ana Sayfa
+![Ana Sayfa](Images/DefaultUI/anasayfa.png)
+
+### 🎉 Kampanyalar
+![Kampanyalar](Images/DefaultUI/kampanyalar.png)
+
+### ⭐ Öne Çıkan Ürünler
+![Öne Çıkanlar](Images/DefaultUI/onecikanlar.png)
+
+### 💬 Referanslar
+![Referanslar](Images/DefaultUI/referanslar.png)
+
+### 🪑 Masalar
+![Masalar](Images/DefaultUI/masalar.png)
+
+### 🍔 Menü
+![Menü](Images/DefaultUI/menu.png)
+
+### 📅 Rezervasyon
+![Rezervasyon](Images/DefaultUI/rezervasyon.png)
+
+### 🛒 Sipariş
+![Sipariş](Images/DefaultUI/siparis.png)
+
+### 📞 İletişim
+![İletişim](Images/DefaultUI/iletisim.png)
+
+### 💬 Anlık Mesajlaşma
+![Anlık Mesajlaşma](Images/DefaultUI/anlikmesajlasma.png)
+
+---
+
+## ⚙️ Yönetim Paneli
+
+### 🔐 Admin Giriş Ekranı
+![Giriş](Images/AdminUI/giris.png)
+
+### 📊 Admin Dashboard
+![Dashboard](Images/AdminUI/anasayfa.png)
+
+### 🔔 Bildirim Yönetimi
+![Bildirimler](Images/AdminUI/bildirim.png)
+
+### 📋 Durumlar
+![Durumlar](Images/AdminUI/durumlar.png)
+
+### 📈 İstatistikler
+![İstatistikler](Images/AdminUI/istatistik.png)
+
+### 📱 Masa QR Kod Oluşturma
+![QR Kod](Images/AdminUI/qrcodeolusturma.png)
+
+---
+
+## 🏗️ Proje Mimarisi ve Veritabanı
+
+### 🔌 API Katmanı
+![API Katmanı](Images/api.png)
+
+### 🧱 Katmanlı Mimari
+![Katmanlı Mimari](Images/katmanlar.png)
+
+### 🗄️ SQL Veritabanı
+![SQL Veritabanı](Images/sql.png)
+
+---
+
+# 🚀 Proje Özellikleri
+
+## ⚙️ Yönetim Paneli
+
+- Kategori ekleme, silme, güncelleme ve listeleme
+- Ürün yönetimi ve kategoriye göre ürün işlemleri
+- Hakkımızda, iletişim, indirim ve slider yönetimi
+- Öne çıkan ürünlerin yönetimi
+- Rezervasyonların görüntülenmesi ve yönetimi
+- Gelen mesajların yönetimi
+- Restoran masa yönetimi
+- Bildirim yönetimi
+- Gerçek zamanlı dashboard istatistikleri
+- Anlık bağlı istemci sayılarının görüntülenmesi
+
+## 🖥️ Müşteri Arayüzü
+
+- Dinamik ana sayfa
+- Kategorilere göre ürün listeleme
+- Ürünleri sepete ekleme ve sepet işlemleri
+- Masa seçimine göre sipariş akışı
+- QR kod ile masa bazlı erişim senaryosu
+- Rezervasyon oluşturma
+- İletişim formu üzerinden mesaj gönderme
+- Yemek tariflerini listeleme
+- Kullanıcı kayıt ve giriş işlemleri
+
+## ⚡ Gerçek Zamanlı İşlemler – SignalR
+
+- Anlık dashboard istatistikleri
+- Gerçek zamanlı bildirimler
+- Anlık mesajlaşma
+- Rezervasyonların canlı olarak takip edilmesi
+- Masa doluluk durumlarının anlık güncellenmesi
+- Bağlı istemci sayılarının görüntülenmesi
+- Gerçek zamanlı ProgressBar güncellemeleri
+
+## 🧩 Diğer Özellikler
+
+- MailKit ile e-posta gönderimi
+- QR kod oluşturma
+- FluentValidation ile veri doğrulama
+- AutoMapper ile DTO dönüşümleri
+- RapidAPI üzerinden yemek tarifi verilerinin alınması
+- API üzerinden veri alışverişi
+- 404 özel hata sayfası
+
+---
+
+# 🛠️ Kullanılan Teknolojiler
+
+| Teknoloji | Kullanım Alanı |
+|---|---|
+| ASP.NET Core 6 | Web uygulaması |
+| ASP.NET Core Web API | Backend servisleri |
+| SignalR | Gerçek zamanlı iletişim |
+| Entity Framework Core | ORM ve veritabanı işlemleri |
+| Microsoft SQL Server | İlişkisel veritabanı |
+| LINQ | Veri sorgulama |
+| AutoMapper | Nesne ve DTO dönüşümleri |
+| FluentValidation | Veri doğrulama |
+| MailKit | E-posta gönderimi |
+| QRCoder | QR kod oluşturma |
+| Identity | Kullanıcı kimlik doğrulama |
+| Swagger | API dokümantasyonu |
+| HTML5 / CSS3 | Arayüz geliştirme |
+| Bootstrap | Responsive tasarım |
+| JavaScript / jQuery | İstemci tarafı işlemler |
+| AJAX | Asenkron HTTP istekleri |
+| RapidAPI | Harici API entegrasyonu |
+
+---
+
+# 🏗️ Mimari Yapı
+
+Projede katmanlı mimari yaklaşımı benimsenmiştir.
+
+- **Entity Layer:** Veritabanı varlıkları
+- **Data Access Layer:** Veritabanı işlemleri ve Repository yapısı
+- **Business Layer:** İş kuralları ve servis yönetimi
+- **DTO Layer:** Veri transfer nesneleri
+- **API Layer:** HTTP servisleri ve endpoint yönetimi
+- **WebUI Layer:** Admin ve müşteri arayüzleri
+
+Backend tarafında geliştirilen API servisleri, kullanıcı arayüzünde HTTP istekleri aracılığıyla tüketilmektedir.
+
+Proje geliştirilirken SOLID prensipleri, kod tekrarını azaltma ve sürdürülebilir kod yapısı gözetilmiştir.
+
+---
+
+# ⚙️ Kurulum
+
+Projeyi yerel ortamınızda çalıştırmak için:
+
+1. Repository'yi bilgisayarınıza klonlayın.
+
+   ```bash
+   git clone https://github.com/emreilhangithub/SignalROrderManagement.git
+   ```
+
+2. Solution dosyasını Visual Studio ile açın.
+
+3. `appsettings.json` içerisindeki veritabanı bağlantı ayarlarını kendi ortamınıza göre düzenleyin.
+
+4. Gerekli NuGet paketlerini yükleyin.
+
+5. Entity Framework migration işlemlerini uygulayın.
+
+   ```powershell
+   Update-Database
+   ```
+
+6. API ve UI projelerini çalıştırın.
+
+> **Not:** Projeyi çalıştırmadan önce veritabanı bağlantı bilgileri, API adresleri ve gerekli konfigürasyonların kontrol edilmesi gerekir. Hassas bilgileri GitHub üzerinde paylaşmayın.
+
+---
+
+# 📚 Geliştirme Süreci ve Öğrenilenler
+
+Bu proje sürecinde özellikle aşağıdaki konularda uygulamalı deneyim kazanılmıştır:
+
+- ASP.NET Core Web API geliştirme
+- Katmanlı mimari ile proje organizasyonu
+- Entity Framework Core ile ilişkisel veritabanı yönetimi
+- SignalR ile gerçek zamanlı uygulamalar geliştirme
+- API tüketimi ve DTO yönetimi
+- AJAX ile asenkron işlemler
+- Kimlik doğrulama ve yetkilendirme
+- E-posta ve QR kod entegrasyonları
+- Gerçek zamanlı dashboard ve bildirim sistemleri
+- Harici API entegrasyonları
+
+---
+
+# 🔧 Gelecek Geliştirmeler
+
+Proje tamamlanmış bir eğitim uygulaması olmakla birlikte, gerçek bir restoran yönetim sistemine daha fazla yaklaşması için geliştirmeye açık tutulmaktadır.
+
+**Planlanan geliştirmeler:**
+
+- Gelişmiş sipariş ve sipariş geçmişi yönetimi
+- Kupon ve kampanya sisteminin tamamlanması
+- Admin sipariş yönetimi
+- Sipariş, rezervasyon ve mesajlar için e-posta/bildirim otomasyonu
+- Ürün değerlendirme ve müşteri yorumları
+- Türkçe yemek tarifi yönetimi
+- Masa seçimi ve QR kod sipariş akışının geliştirilmesi
+- Sepet ve sipariş süreçlerinin iyileştirilmesi
+
+---
+
+# 🎓 Eğitim Bilgisi
+
+- **Eğitim:** ASP.NET Core API SignalR ile QR Kodlu Sipariş Yönetimi
+- **Eğitmen:** Murat Yücedağ
+- **Eğitim Linki:** https://www.udemy.com/course/aspnet-core-api-signalr-ile-qr-kodlu-siparis-yonetimi/
+- **Tamamlanma Tarihi:** 28 Kasım 2026
+- **Sertifika:** https://www.udemy.com/certificate/UC-49415520-aa24-4405-8868-d40b16cfb15e/
+
+---
+
+# 👨‍💻 Geliştirici
+
+**Mustafa Emre İlhan**
+
+.NET Developer
+
+Bu proje, ASP.NET Core ve gerçek zamanlı web uygulamaları konusundaki bilgi ve deneyimimi geliştirmek amacıyla hazırlanmıştır.
