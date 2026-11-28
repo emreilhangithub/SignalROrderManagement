@@ -169,31 +169,50 @@ Proje geliştirilirken SOLID prensipleri, kod tekrarını azaltma ve sürdürül
 
 ---
 
-# ⚙️ Kurulum
+## ⚙️ Kurulum
 
-Projeyi yerel ortamınızda çalıştırmak için:
+Projeyi yerel geliştirme ortamınızda çalıştırmak için aşağıdaki adımları takip edebilirsiniz.
 
-1. Repository'yi bilgisayarınıza klonlayın.
+**1. Repository'yi klonlayın.**
 
-   ```bash
-   git clone https://github.com/emreilhangithub/SignalROrderManagement.git
-   ```
+```bash
+git clone https://github.com/emreilhangithub/SignalROrderManagement.git
+```
 
-2. Solution dosyasını Visual Studio ile açın.
+**2. Solution dosyasını açın.**
 
-3. `appsettings.json` içerisindeki veritabanı bağlantı ayarlarını kendi ortamınıza göre düzenleyin.
+`SignalROrderManagement.sln` dosyasını Visual Studio ile açın ve gerekli NuGet paketlerinin yüklenmesini sağlayın.
 
-4. Gerekli NuGet paketlerini yükleyin.
+**3. Veritabanı bağlantısını yapılandırın.**
 
-5. Entity Framework migration işlemlerini uygulayın.
+`SignalRDataAccessLayer/Concrete/SignalRContext.cs` dosyasında bulunan SQL Server bağlantı bilgisini kendi veritabanı ortamınıza göre güncelleyin.
 
-   ```powershell
-   Update-Database
-   ```
+**4. Veritabanını oluşturun.**
 
-6. API ve UI projelerini çalıştırın.
+Visual Studio Package Manager Console üzerinden aşağıdaki proje ayarlarını yapın:
 
-> **Not:** Projeyi çalıştırmadan önce veritabanı bağlantı bilgileri, API adresleri ve gerekli konfigürasyonların kontrol edilmesi gerekir. Hassas bilgileri GitHub üzerinde paylaşmayın.
+- **Default Project:** `SignalRDataAccessLayer`
+- **Startup Project:** `SignalRApi`
+
+Ardından mevcut Entity Framework Core migration'larını uygulayın:
+
+```powershell
+Update-Database
+```
+
+**5. Projeyi çalıştırın.**
+
+Visual Studio'da Solution'a sağ tıklayarak **Properties → Startup Project** bölümünü açın.
+
+`Multiple startup projects` seçeneğini etkinleştirin:
+
+- `SignalRApi` → **Start**
+- `SignalRWebUI` → **Start**
+- Diğer projeler → **None**
+
+Ayarları kaydettikten sonra `F5` tuşuyla API ve kullanıcı arayüzünü aynı anda başlatabilirsiniz.
+
+> **Not:** SQL Server bağlantı bilgilerinizi kendi ortamınıza göre düzenleyin. Kişisel veya hassas bağlantı bilgilerini GitHub üzerinde paylaşmayın.
 
 ---
 
