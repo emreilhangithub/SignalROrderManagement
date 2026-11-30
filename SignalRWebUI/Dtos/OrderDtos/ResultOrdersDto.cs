@@ -3,7 +3,8 @@ namespace SignalRWebUI.Dtos.OrderDtos
     public class ResultOrdersDto
     {
         public int OrderID { get; set; }
-        public string TableNumber { get; set; } = string.Empty;
+        public int MenuTableID { get; set; }
+        public string MenuTableName { get; set; } = string.Empty;
         public int? OrderStatusID { get; set; }
         public string OrderStatusName { get; set; } = string.Empty;
         public DateTime OrderDate { get; set; }

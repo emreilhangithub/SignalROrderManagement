@@ -23,8 +23,8 @@
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                             <input asp-for="Order.OrderID" type="hidden" />
                             <div class="form-group">
-                                <label asp-for="Order.TableNumber">Masa Numarası</label>
-                                <select asp-for="Order.TableNumber" asp-items="ViewBag.MenuTables" class="form-control" required>
+                                <label asp-for="Order.MenuTableID">Masa</label>
+                                <select asp-for="Order.MenuTableID" asp-items="ViewBag.MenuTables" class="form-control" required>
                                     <option value="">Masa seçiniz</option>
                                 </select>
                             </div>

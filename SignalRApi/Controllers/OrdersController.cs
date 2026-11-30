@@ -39,7 +39,9 @@ namespace SignalRApi.Controllers
                 return BadRequest("Geçersiz sipariş durumu.");
             }
 
-            var table = FindTable(createOrderDto.TableNumber);
+            var table = createOrderDto.MenuTableID > 0
+                ? _menuTableService.TGetByID(createOrderDto.MenuTableID)
+                : null;
             if (table == null)
             {
                 return BadRequest("Seçilen masa bulunamadı.");
@@ -70,10 +72,10 @@ namespace SignalRApi.Controllers
                 return NotFound();
             }
 
-            var table = FindTable(value.TableNumber);
+            var table = value.MenuTableID > 0 ? _menuTableService.TGetByID(value.MenuTableID) : null;
             _orderService.TDelete(value);
 
-            if (table != null && !HasAnotherActiveOrder(value.TableNumber, value.OrderID))
+            if (table != null && !HasAnotherActiveOrder(value.MenuTableID, value.OrderID))
             {
                 _menuTableService.TChangeMenuTableStatusToFalse(table.MenuTableID);
             }
@@ -96,13 +98,15 @@ namespace SignalRApi.Controllers
                 return NotFound();
             }
 
-            var targetTable = FindTable(updateOrderDto.TableNumber);
+            var targetTable = updateOrderDto.MenuTableID > 0
+                ? _menuTableService.TGetByID(updateOrderDto.MenuTableID)
+                : null;
             if (targetTable == null)
             {
                 return BadRequest("Seçilen masa bulunamadı.");
             }
 
-            var tableChanged = !string.Equals(existingOrder.TableNumber, updateOrderDto.TableNumber, StringComparison.OrdinalIgnoreCase);
+            var tableChanged = existingOrder.MenuTableID != updateOrderDto.MenuTableID;
             if (tableChanged && IsActiveStatus(updateOrderDto.OrderStatusID) && targetTable.Status)
             {
                 return Conflict("Seçilen masa dolu. Lütfen boş bir masa seçin.");
@@ -115,7 +119,7 @@ namespace SignalRApi.Controllers
             {
                 _menuTableService.TChangeMenuTableStatusToTrue(targetTable.MenuTableID);
             }
-            else if (IsFinalStatus(value.OrderStatusID) && !HasAnotherActiveOrder(value.TableNumber, value.OrderID))
+            else if (IsFinalStatus(value.OrderStatusID) && !HasAnotherActiveOrder(value.MenuTableID, value.OrderID))
             {
                 _menuTableService.TChangeMenuTableStatusToFalse(targetTable.MenuTableID);
             }
@@ -123,17 +127,11 @@ namespace SignalRApi.Controllers
             return Ok("Sipariş güncellendi");
         }
 
-        private SignalR.EntityLayer.Entities.MenuTable? FindTable(string? tableName)
-        {
-            return _menuTableService.TGetListAll().FirstOrDefault(table =>
-                string.Equals(table.Name, tableName?.Trim(), StringComparison.OrdinalIgnoreCase));
-        }
-
-        private bool HasAnotherActiveOrder(string? tableName, int excludedOrderId)
+        private bool HasAnotherActiveOrder(int menuTableId, int excludedOrderId)
         {
             return _orderService.TGetListAll().Any(order =>
                 order.OrderID != excludedOrderId &&
-                string.Equals(order.TableNumber, tableName, StringComparison.OrdinalIgnoreCase) &&
+                order.MenuTableID == menuTableId &&
                 IsActiveStatus(order.OrderStatusID));
         }
 

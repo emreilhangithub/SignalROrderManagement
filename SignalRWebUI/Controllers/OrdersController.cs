@@ -62,7 +62,7 @@ namespace SignalRWebUI.Controllers
                     .Where(tableName => !string.IsNullOrWhiteSpace(tableName)));
             }
             tableOptions.AddRange(allOrders
-                .Select(order => order.TableNumber)
+                .Select(order => order.MenuTableName)
                 .Where(tableName => !string.IsNullOrWhiteSpace(tableName)));
             tableOptions = tableOptions
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -79,7 +79,7 @@ namespace SignalRWebUI.Controllers
             if (!string.IsNullOrWhiteSpace(search))
             {
                 filteredOrders = filteredOrders.Where(order =>
-                    string.Equals(order.TableNumber, search, StringComparison.OrdinalIgnoreCase));
+                    string.Equals(order.MenuTableName, search, StringComparison.OrdinalIgnoreCase));
             }
 
             if (orderStatusId.HasValue)
@@ -182,7 +182,7 @@ namespace SignalRWebUI.Controllers
             if (!ModelState.IsValid)
             {
                 model.Products = products;
-                await LoadMenuTablesAsync(model.Order.TableNumber);
+                await LoadMenuTablesAsync(model.Order.MenuTableID);
                 await LoadOrderStatusesAsync(model.Order.OrderStatusID);
                 return View(model);
             }
@@ -218,7 +218,7 @@ namespace SignalRWebUI.Controllers
                             await client.DeleteAsync($"{ApiUrl}/{orderId}");
                             ViewBag.Error = "Ürün detayları kaydedilemedi. Sipariş oluşturma işlemi geri alındı; tekrar deneyin.";
                             model.Products = products;
-                            await LoadMenuTablesAsync(model.Order.TableNumber);
+                            await LoadMenuTablesAsync(model.Order.MenuTableID);
                             await LoadOrderStatusesAsync(model.Order.OrderStatusID);
                             return View(model);
                         }
@@ -229,7 +229,7 @@ namespace SignalRWebUI.Controllers
 
                 ViewBag.Error = "Sipariş oluşturuldu ancak API sipariş numarasını döndürmedi; ürün detayları kaydedilemedi.";
                 model.Products = products;
-                await LoadMenuTablesAsync(model.Order.TableNumber);
+                await LoadMenuTablesAsync(model.Order.MenuTableID);
                 await LoadOrderStatusesAsync(model.Order.OrderStatusID);
                 return View(model);
             }
@@ -244,7 +244,7 @@ namespace SignalRWebUI.Controllers
                 }
             }
             model.Products = products;
-            await LoadMenuTablesAsync(model.Order.TableNumber);
+            await LoadMenuTablesAsync(model.Order.MenuTableID);
             await LoadOrderStatusesAsync(model.Order.OrderStatusID);
             return View(model);
         }
@@ -311,7 +311,7 @@ namespace SignalRWebUI.Controllers
                 model.OrderDetails.Add(new CreateOrderDetailLineViewModel { Count = 1 });
             }
 
-            await LoadMenuTablesAsync(order.TableNumber);
+            await LoadMenuTablesAsync(order.MenuTableID);
             await LoadOrderStatusesAsync(order.OrderStatusID);
             ViewBag.Error = TempData["Error"];
             return View(model);
@@ -347,7 +347,7 @@ namespace SignalRWebUI.Controllers
             if (!ModelState.IsValid)
             {
                 model.Products = products;
-                await LoadMenuTablesAsync(model.Order.TableNumber);
+                await LoadMenuTablesAsync(model.Order.MenuTableID);
                 await LoadOrderStatusesAsync(model.Order.OrderStatusID);
                 return View(model);
             }
@@ -426,7 +426,7 @@ namespace SignalRWebUI.Controllers
                 }
             }
             model.Products = products;
-            await LoadMenuTablesAsync(model.Order.TableNumber);
+            await LoadMenuTablesAsync(model.Order.MenuTableID);
             await LoadOrderStatusesAsync(model.Order.OrderStatusID);
             return View(model);
         }
@@ -479,7 +479,7 @@ namespace SignalRWebUI.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task LoadMenuTablesAsync(string? selectedTable = null)
+        private async Task LoadMenuTablesAsync(int? selectedTableID = null)
         {
             var client = _httpClientFactory.CreateClient();
             var response = await client.GetAsync(MenuTablesApiUrl);
@@ -496,31 +496,25 @@ namespace SignalRWebUI.Controllers
             var jsonData = await response.Content.ReadAsStringAsync();
             var tables = JsonConvert.DeserializeObject<List<ResultMenuTableDto>>(jsonData) ?? new List<ResultMenuTableDto>();
 
-            var orderedTables = string.IsNullOrWhiteSpace(selectedTable)
+            var orderedTables = !selectedTableID.HasValue
                 ? tables.OrderBy(table => table.MenuTableID).ToList()
                 : tables
-                    .OrderByDescending(table => string.Equals(table.Name, selectedTable, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(table => table.MenuTableID == selectedTableID.Value)
                     .ThenBy(table => table.MenuTableID)
                     .ToList();
 
             var menuItems = orderedTables
                 .Select(table => new SelectListItem
                 {
-                    Value = table.Name,
+                    Value = table.MenuTableID.ToString(),
                     Text = table.Name,
-                    Selected = string.Equals(table.Name, selectedTable, StringComparison.OrdinalIgnoreCase)
+                    Selected = table.MenuTableID == selectedTableID
                 })
                 .ToList();
 
-            if (!string.IsNullOrWhiteSpace(selectedTable) &&
-                !menuItems.Any(item => string.Equals(item.Value, selectedTable, StringComparison.OrdinalIgnoreCase)))
+            if (selectedTableID.HasValue && !menuItems.Any(item => item.Value == selectedTableID.Value.ToString()))
             {
-                menuItems.Insert(0, new SelectListItem
-                {
-                    Value = selectedTable,
-                    Text = selectedTable,
-                    Selected = true
-                });
+                menuItems.Insert(0, new SelectListItem { Value = selectedTableID.Value.ToString(), Text = "Seçili masa", Selected = true });
             }
 
             ViewBag.MenuTables = menuItems;

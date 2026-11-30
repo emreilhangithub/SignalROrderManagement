@@ -19,6 +19,7 @@ namespace SignalR.DataAccessLayer.EntityFramework
         {
             return _context.Orders
                 .Include(order => order.OrderStatus)
+                .Include(order => order.MenuTable)
                 .ToList();
         }
 
@@ -26,6 +27,7 @@ namespace SignalR.DataAccessLayer.EntityFramework
         {
             return _context.Orders
                 .Include(order => order.OrderStatus)
+                .Include(order => order.MenuTable)
                 .FirstOrDefault(order => order.OrderID == id)!;
         }
 
