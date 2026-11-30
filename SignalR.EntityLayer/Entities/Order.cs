@@ -9,6 +9,8 @@ namespace SignalR.EntityLayer.Entities
         [Column(TypeName = "datetime")]
         public DateTime OrderDate { get; set; }
         public decimal TotalPrice { get; set; }
+        public int? MenuTableID { get; set; }
+        public MenuTable? MenuTable { get; set; }
         public int? OrderStatusID { get; set; }
         public OrderStatus? OrderStatus { get; set; }
         public List<OrderDetail> OrderDetails { get; set; }

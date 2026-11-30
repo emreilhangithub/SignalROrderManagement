@@ -571,6 +571,9 @@ namespace SignalR.DataAccessLayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderID"), 1L, 1);
 
+                    b.Property<int?>("MenuTableID")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("OrderDate")
                         .HasColumnType("datetime");
 
@@ -585,6 +588,8 @@ namespace SignalR.DataAccessLayer.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("OrderID");
+
+                    b.HasIndex("MenuTableID");
 
                     b.HasIndex("OrderStatusID");
 
@@ -842,9 +847,15 @@ namespace SignalR.DataAccessLayer.Migrations
 
             modelBuilder.Entity("SignalR.EntityLayer.Entities.Order", b =>
                 {
+                    b.HasOne("SignalR.EntityLayer.Entities.MenuTable", "MenuTable")
+                        .WithMany("Orders")
+                        .HasForeignKey("MenuTableID");
+
                     b.HasOne("SignalR.EntityLayer.Entities.OrderStatus", "OrderStatus")
                         .WithMany("Orders")
                         .HasForeignKey("OrderStatusID");
+
+                    b.Navigation("MenuTable");
 
                     b.Navigation("OrderStatus");
                 });
@@ -887,6 +898,8 @@ namespace SignalR.DataAccessLayer.Migrations
             modelBuilder.Entity("SignalR.EntityLayer.Entities.MenuTable", b =>
                 {
                     b.Navigation("Baskets");
+
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("SignalR.EntityLayer.Entities.Order", b =>
