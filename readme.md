@@ -17,12 +17,13 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 <details open>
 <summary>🖥️ Müşteri Arayüzü</summary>
 
-<table>
-<tr><th colspan="2">Ana Sayfa · Kampanyalar</th></tr>
-<tr><td><img src="Images/DefaultUI/anasayfa.png" width="420"></td><td><img src="Images/DefaultUI/kampanyalar.png" width="420"></td></tr>
-<tr><th colspan="2">Menü · Masa Seçimi</th></tr>
-<tr><td colspan="2"><div style="display:flex;gap:18px;align-items:center;justify-content:center"><img src="Images/DefaultUI/menu.png" width="420"><img src="Images/DefaultUI/masasecimiyapilmadi.png" width="420"></div></td></tr>
-</table>
+| **Ana Sayfa** | **Kampanyalar** |
+|---|---|
+| <img src="Images/DefaultUI/anasayfa.png" width="420"> |<img src="Images/DefaultUI/kampanyalar.png" width="420"> |
+
+| **Menü** | **Masa Seçimi** |
+|---|---|
+|<img src="Images/DefaultUI/menu.png" width="420"> | <img src="Images/DefaultUI/masasecimiyapilmadi.png" width="420"> |
 
 | **Masa Seçimi Sonrası** | **Sepet** |
 |---|---|
@@ -46,7 +47,7 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 |---|---|
 | <img src="Images/AdminUI/giris.png" width="420"> | <img src="Images/AdminUI/anasayfa.png" width="420"> |
 
-| Masa QR Listesi | QR Kod Oluşturma |
+| Masa QR Listesi | Masa QR Kod Oluşturma |
 |---|---|
 | <img src="Images/AdminUI/qrcodelistesi.png" width="420"> | <img src="Images/AdminUI/qrcodeolusturma.png" width="420"> |
 
