@@ -58,5 +58,32 @@ namespace SignalRWebUI.Controllers
             }
             return NoContent();
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CompleteOrder()
+        {
+            if (!int.TryParse(Request.Cookies["SelectedMenuTableId"], out var menuTableId) || menuTableId <= 0)
+            {
+                TempData["BasketError"] = "Sipariş vermeden önce lütfen bir masa seçin.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsync(
+                $"https://localhost:7253/api/Basket/CompleteOrder/{menuTableId}", content: null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                TempData["BasketSuccess"] = "Siparişiniz alındı. Teşekkür ederiz.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var error = await response.Content.ReadAsStringAsync();
+            TempData["BasketError"] = string.IsNullOrWhiteSpace(error)
+                ? "Sipariş oluşturulamadı. Lütfen tekrar deneyin."
+                : error.Trim('"');
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

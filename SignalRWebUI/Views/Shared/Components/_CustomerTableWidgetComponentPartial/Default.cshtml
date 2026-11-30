@@ -26,14 +26,21 @@
         </div>
         <div class="customer-table-widget__body">
             <p>Sepetine eklediğin ürünler bu masanın siparişine bağlanacak.</p>
-            <a class="customer-table-widget__primary" href="/Menu/Index/@Model.MenuTableID">
+            <a class="customer-table-widget__primary customer-table-widget__primary--menu" href="/Menu/Index/@Model.MenuTableID">
                 Menüyü Aç
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true">🍴</span>
+            </a>
+            <a class="customer-table-widget__basket" href="/Baskets/Index/">
+                Sepete Git
+                <span aria-hidden="true">🛒</span>
             </a>
             <form method="post" action="/CustomerTable/LeaveTable" class="customer-table-widget__leave-form"
                   onsubmit="return confirm('Masa seçiminizi bitirip bekleyen sepetinizi temizlemek istiyor musunuz?');">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="customer-table-widget__leave">Masadan Kalk</button>
+                <button type="submit" class="customer-table-widget__leave">
+                    Masadan Kalk
+                    <span aria-hidden="true">↪</span>
+                </button>
             </form>
         </div>
     }

@@ -6,6 +6,10 @@
     decimal basketTotalPriceWithTax = 0;
     decimal tax = 0;
     decimal totalPrice = 0;
+
+    basketTotalPrice = Model.Sum(x => x.Price * x.Count);
+    tax = Math.Round(basketTotalPrice * 0.10m, 2);
+    basketTotalPriceWithTax = basketTotalPrice + tax;
 }
 
 <!DOCTYPE html>
@@ -19,6 +23,14 @@
     <br />
     <br />
     <div class="container-fluid">
+        @if (TempData["BasketError"] != null)
+        {
+            <div class="alert alert-danger" role="alert">@TempData["BasketError"]</div>
+        }
+        @if (TempData["BasketSuccess"] != null)
+        {
+            <div class="alert alert-success" role="alert">@TempData["BasketSuccess"]</div>
+        }
         <div class="row px-xl-5">
             <div class="col-12">
                 <nav class="breadcrumb bg-dark mb-30">
@@ -46,9 +58,6 @@
                     </thead>
                     @foreach (var item in Model)
                     {
-                        basketTotalPrice = Model.Sum(x => x.Price);
-                        tax = basketTotalPrice / 100 * 10;
-                        basketTotalPriceWithTax = basketTotalPrice + tax;
                         count++;
                         totalPrice = item.Price * item.Count;
                         <tbody class="align-middle">
@@ -82,8 +91,8 @@
                             <h6><span id="totalprice">@basketTotalPrice</span>₺</h6>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <h6 class="font-weight-medium">Kdv Oranı</h6>
-                            <h6 id="kdv" class="font-weight-medium">@tax</>₺</h6>
+                            <h6 class="font-weight-medium">KDV (%10)</h6>
+                            <h6 id="kdv" class="font-weight-medium">@tax.ToString("0.00")₺</h6>
                         </div>
                         <br />
                     </div>
@@ -93,7 +102,10 @@
                             <h5><span id="totalpricewithkdv">@basketTotalPriceWithTax</span>₺</h5>
                         </div>
                         <br />
-                        <button id="btnchecked" class="btn btn-block btn-warning font-weight-bold my-3">Siparişi Tamamla</button>
+                        <form method="post" action="/Baskets/CompleteOrder">
+                            @Html.AntiForgeryToken()
+                            <button id="btnchecked" type="submit" class="btn btn-block btn-warning font-weight-bold my-3">Siparişi Tamamla</button>
+                        </form>
                     </div>
                 </div>
             </div>
