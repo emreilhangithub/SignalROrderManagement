@@ -17,25 +17,24 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 <details open>
 <summary>🖥️ Müşteri Arayüzü</summary>
 
-| Ana Sayfa | Kampanyalar |
-|---|---|
-| <img src="Images/DefaultUI/anasayfa.png" width="420"> | <img src="Images/DefaultUI/kampanyalar.png" width="420"> |
+<table>
+<tr><th colspan="2">Ana Sayfa · Kampanyalar</th></tr>
+<tr><td><img src="Images/DefaultUI/anasayfa.png" width="420"></td><td><img src="Images/DefaultUI/kampanyalar.png" width="420"></td></tr>
+<tr><th colspan="2">Menü · Masa Seçimi</th></tr>
+<tr><td colspan="2"><div style="display:flex;gap:18px;align-items:center;justify-content:center"><img src="Images/DefaultUI/menu.png" width="420"><img src="Images/DefaultUI/masasecimiyapilmadi.png" width="420"></div></td></tr>
+</table>
 
-| Öne Çıkanlar | Referanslar |
+| **Masa Seçimi Sonrası** | **Sepet** |
 |---|---|
-| <img src="Images/DefaultUI/onecikanlar.png" width="420"> | <img src="Images/DefaultUI/referanslar.png" width="420"> |
+| <img src="Images/DefaultUI/masasecimiyapildi.png" width="420"> | <img src="Images/DefaultUI/sepet.png" width="420"> |
 
-| Masa Seçimi | Masa Seçimi Sonrası |
+| **İletişim** | **Referanslar** |
 |---|---|
-| <img src="Images/DefaultUI/masasecimiyapilmadi.png" width="420"> | <img src="Images/DefaultUI/masasecimiyapildi.png" width="420"> |
+| <img src="Images/DefaultUI/iletisim.png" width="420"> | <img src="Images/DefaultUI/referanslar.png" width="420"> |
 
-| Menü | Rezervasyon |
+| **Rezervasyon** | **Öne Çıkan Ürünler** |
 |---|---|
-| <img src="Images/DefaultUI/menu.png" width="420"> | <img src="Images/DefaultUI/rezervasyon.png" width="420"> |
-
-| Sepet | İletişim |
-|---|---|
-| <img src="Images/DefaultUI/sepet.png" width="420"> | <img src="Images/DefaultUI/iletisim.png" width="420"> |
+| <img src="Images/DefaultUI/rezervasyon.png" width="420"> | <img src="Images/DefaultUI/onecikanlar.png" width="420"> |
 
 <p align="center"><img src="Images/DefaultUI/anlikmesajlasma.png" width="700" alt="Anlık mesajlaşma"></p>
 </details>
