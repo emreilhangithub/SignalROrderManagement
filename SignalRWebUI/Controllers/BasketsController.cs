@@ -38,6 +38,9 @@ namespace SignalRWebUI.Controllers
             }
 
             var responseMessage = await client.GetAsync("https://localhost:7253/api/Basket/BasketListByMenuTableWithProductName?id=" + menuTableId);
+            var discountResponse = await client.GetAsync($"https://localhost:7253/api/Basket/DiscountSummary/{menuTableId}");
+            if (discountResponse.IsSuccessStatusCode)
+                ViewBag.DiscountSummary = JsonConvert.DeserializeObject<dynamic>(await discountResponse.Content.ReadAsStringAsync());
             if (responseMessage.IsSuccessStatusCode)
             {
                 var jsonData = await responseMessage.Content.ReadAsStringAsync();
@@ -48,6 +51,18 @@ namespace SignalRWebUI.Controllers
             ViewBag.Error = "Sepet bilgisi alınamadı.";
             return View(new List<ResultBasketDto>());
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApplyCoupon(string couponCode)
+        {
+            if (!int.TryParse(Request.Cookies["SelectedMenuTableId"], out var menuTableId)) return RedirectToAction(nameof(Index));
+            var client = _httpClientFactory.CreateClient();
+            var content = new StringContent(JsonConvert.SerializeObject(new { code = couponCode }), System.Text.Encoding.UTF8, "application/json");
+            var response = await client.PostAsync($"https://localhost:7253/api/Basket/ApplyDiscount/{menuTableId}", content);
+            TempData[response.IsSuccessStatusCode ? "BasketSuccess" : "BasketError"] = response.IsSuccessStatusCode ? "Kupon uygulandı." : (await response.Content.ReadAsStringAsync()).Trim('"');
+            return RedirectToAction(nameof(Index));
+        }
         public async Task<IActionResult> DeleteBasket(int id)
         {
             var client = _httpClientFactory.CreateClient();
@@ -57,6 +72,15 @@ namespace SignalRWebUI.Controllers
                 return RedirectToAction(nameof(Index));
             }
             return NoContent();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangeCount(int id, decimal change)
+        {
+            var client = _httpClientFactory.CreateClient();
+            await client.PatchAsync($"https://localhost:7253/api/Basket/{id}/count",
+                new StringContent(JsonConvert.SerializeObject(new { Change = change }), System.Text.Encoding.UTF8, "application/json"));
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]

@@ -288,6 +288,39 @@ namespace SignalR.DataAccessLayer.Migrations
                     b.ToTable("Baskets");
                 });
 
+            modelBuilder.Entity("SignalR.EntityLayer.Entities.BasketDiscount", b =>
+                {
+                    b.Property<int>("BasketDiscountID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BasketDiscountID"), 1L, 1);
+
+                    b.Property<DateTime>("AppliedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("DiscountCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DiscountID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MenuTableID")
+                        .HasColumnType("int");
+
+                    b.HasKey("BasketDiscountID");
+
+                    b.HasIndex("DiscountID");
+
+                    b.HasIndex("MenuTableID");
+
+                    b.ToTable("BasketDiscounts");
+                });
+
             modelBuilder.Entity("SignalR.EntityLayer.Entities.Booking", b =>
                 {
                     b.Property<int>("BookingID")
@@ -396,17 +429,37 @@ namespace SignalR.DataAccessLayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DiscountID"), 1L, 1);
 
-                    b.Property<string>("Amount")
-                        .IsRequired()
+                    b.Property<int?>("CategoryID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("CouponAmount")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DiscountType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ImageUrl")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("MinimumCartAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("Status")
                         .HasColumnType("bit");
@@ -415,7 +468,17 @@ namespace SignalR.DataAccessLayer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("UsageLimit")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedCount")
+                        .HasColumnType("int");
+
                     b.HasKey("DiscountID");
+
+                    b.HasIndex("CategoryID");
+
+                    b.HasIndex("ProductID");
 
                     b.ToTable("Discounts");
                 });
@@ -571,6 +634,15 @@ namespace SignalR.DataAccessLayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderID"), 1L, 1);
 
+                    b.Property<decimal>("DiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("DiscountCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("DiscountID")
+                        .HasColumnType("int");
+
                     b.Property<int>("MenuTableID")
                         .HasColumnType("int");
 
@@ -580,10 +652,21 @@ namespace SignalR.DataAccessLayer.Migrations
                     b.Property<int?>("OrderStatusID")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("SubTotal")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("VatAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("VatRate")
+                        .HasColumnType("decimal(18,2)");
+
                     b.HasKey("OrderID");
+
+                    b.HasIndex("DiscountID");
 
                     b.HasIndex("MenuTableID");
 
@@ -602,6 +685,12 @@ namespace SignalR.DataAccessLayer.Migrations
 
                     b.Property<int>("Count")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("GrossTotalPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("OrderID")
                         .HasColumnType("int");
@@ -841,8 +930,46 @@ namespace SignalR.DataAccessLayer.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("SignalR.EntityLayer.Entities.BasketDiscount", b =>
+                {
+                    b.HasOne("SignalR.EntityLayer.Entities.Discount", "Discount")
+                        .WithMany("BasketDiscounts")
+                        .HasForeignKey("DiscountID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SignalR.EntityLayer.Entities.MenuTable", "MenuTable")
+                        .WithMany("BasketDiscounts")
+                        .HasForeignKey("MenuTableID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Discount");
+
+                    b.Navigation("MenuTable");
+                });
+
+            modelBuilder.Entity("SignalR.EntityLayer.Entities.Discount", b =>
+                {
+                    b.HasOne("SignalR.EntityLayer.Entities.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryID");
+
+                    b.HasOne("SignalR.EntityLayer.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("SignalR.EntityLayer.Entities.Order", b =>
                 {
+                    b.HasOne("SignalR.EntityLayer.Entities.Discount", "Discount")
+                        .WithMany("Orders")
+                        .HasForeignKey("DiscountID");
+
                     b.HasOne("SignalR.EntityLayer.Entities.MenuTable", "MenuTable")
                         .WithMany("Orders")
                         .HasForeignKey("MenuTableID")
@@ -852,6 +979,8 @@ namespace SignalR.DataAccessLayer.Migrations
                     b.HasOne("SignalR.EntityLayer.Entities.OrderStatus", "OrderStatus")
                         .WithMany("Orders")
                         .HasForeignKey("OrderStatusID");
+
+                    b.Navigation("Discount");
 
                     b.Navigation("MenuTable");
 
@@ -893,8 +1022,17 @@ namespace SignalR.DataAccessLayer.Migrations
                     b.Navigation("Products");
                 });
 
+            modelBuilder.Entity("SignalR.EntityLayer.Entities.Discount", b =>
+                {
+                    b.Navigation("BasketDiscounts");
+
+                    b.Navigation("Orders");
+                });
+
             modelBuilder.Entity("SignalR.EntityLayer.Entities.MenuTable", b =>
                 {
+                    b.Navigation("BasketDiscounts");
+
                     b.Navigation("Baskets");
 
                     b.Navigation("Orders");

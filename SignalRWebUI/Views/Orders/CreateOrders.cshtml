@@ -37,6 +37,8 @@
                                 <input type="text" class="form-control" value="@Model.Order.OrderDate.ToString("dd.MM.yyyy HH:mm:ss")" readonly />
                             </div>
 
+                            <div class="form-group"><label>Kupon Kodu (opsiyonel)</label><div class="input-group"><input asp-for="CouponCode" class="form-control" placeholder="Kupon kodu giriniz" /><button type="submit" name="action" value="applyCoupon" class="btn btn-warning">Kuponu Uygula</button></div></div>
+                            @if (ViewBag.CouponMessage != null) { <div class="alert alert-info">@ViewBag.CouponMessage</div> }
                             <hr />
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="mb-0">Sipariş Ürünleri</h5>
@@ -173,6 +175,18 @@
         lines.addEventListener('input', event => {
             if (event.target.matches('.product-count')) updateTotals();
         });
+
+        // Kupon alanında Enter, siparişi göndermek yerine kuponu uygular.
+        const couponInput = document.querySelector('input[name="CouponCode"]');
+        const applyCouponButton = document.querySelector('button[name="action"][value="applyCoupon"]');
+        if (couponInput && applyCouponButton) {
+            couponInput.addEventListener('keydown', event => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    applyCouponButton.click();
+                }
+            });
+        }
 
         reindexLines();
         updateTotals();

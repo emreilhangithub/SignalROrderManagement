@@ -7,7 +7,7 @@
 
 <div class="content">
     <div class="container-fluid">
-        <h4 class="page-title">İndirimli Ürün İşlemleri</h4>
+        <h4 class="page-title">İndirim İşlemleri</h4>
         <div class="row">
             <div class="col-md-12">
                 <form method="post">
@@ -16,26 +16,35 @@
                             <div class="card-title">Yeni İndirimli Ürün Girişi</div>
                         </div>
                         <div class="card-body">
+                            <div class="form-group"><label>Kupon Kodu (opsiyonel)</label><input class="form-control" asp-for="Code" /></div>
+                            <div class="form-group"><label>Kupon Tipi</label><select class="form-control" asp-for="DiscountType"><option value="Percent">Yüzde</option><option value="Fixed">Sabit Tutar</option></select></div>
+                            <div class="form-group"><label>Kupon Tutarı</label><input class="form-control" asp-for="CouponAmount" type="text" /></div>
+                            <div class="form-group"><label>Minimum Sepet Tutarı</label><input class="form-control" asp-for="MinimumCartAmount" type="text" /></div>
+                            <div class="form-group"><label>Kullanım Limiti</label><input class="form-control" asp-for="UsageLimit" type="number" /></div>
+                            <div class="form-group"><label>Başlangıç Tarihi</label><input class="form-control" asp-for="StartDate" type="datetime-local" /></div>
+                            <div class="form-group"><label>Bitiş Tarihi</label><input class="form-control" asp-for="EndDate" type="datetime-local" /></div>
+                            <div class="form-group"><label>Ürün (boşsa genel kupon)</label><select class="form-control" asp-for="ProductID" asp-items="ViewBag.Products"><option value="">Tüm ürünler</option></select></div>
+                            <div class="form-group"><label>Kategori (boşsa genel kupon)</label><select class="form-control" asp-for="CategoryID" asp-items="ViewBag.Categories"><option value="">Tüm kategoriler</option></select></div>
+                        </div>
+                        <div class="card-body">
                             <div class="form-group">
-                                <label for="Title">Ürün Adını Giriniz</label>
+                                <label for="Title">Kampanya Adını Giriniz</label>
                                 <input type="text" class="form-control" asp-for="Title" id="Title">
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="form-group">
-                                <label for="Amount">Ürün İndirim Oranını Giriniz</label>
-                                <input type="text" class="form-control" asp-for="Amount" id="Amount">
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="form-group">
-                                <label for="ImageUrl">Ürün Görselini Giriniz</label>
+                                <label for="ImageUrl">Kampanya Görselini Giriniz</label>
                                 <input type="text" class="form-control" asp-for="ImageUrl" id="ImageUrl">
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="form-group">
-                                <label for="Description">Ürün Açıklamasını Giriniz</label>
+                                <label for="Description">Kampanya Açıklamasını Giriniz</label>
                                 <input type="text" class="form-control" asp-for="Description" id="Description">
                             </div>
                         </div>

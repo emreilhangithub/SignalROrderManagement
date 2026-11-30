@@ -101,6 +101,7 @@ namespace SignalRApi.Controllers
                 ProductID = y.ProductID,
                 ProductName = y.ProductName,
                 ProductStatus = y.ProductStatus,
+                CategoryID = y.CategoryID,
                 CategoryName = y.Category.CategoryName
             });
             return Ok(values.ToList());

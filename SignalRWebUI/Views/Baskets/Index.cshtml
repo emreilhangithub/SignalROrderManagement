@@ -6,10 +6,14 @@
     decimal basketTotalPriceWithTax = 0;
     decimal tax = 0;
     decimal totalPrice = 0;
+    dynamic discountSummary = ViewBag.DiscountSummary;
+    decimal discountAmount = discountSummary?.discountAmount ?? discountSummary?.DiscountAmount ?? 0m;
+    string discountCode = discountSummary?.discountCode ?? discountSummary?.DiscountCode ?? string.Empty;
 
     basketTotalPrice = Model.Sum(x => x.Price * x.Count);
-    tax = Math.Round(basketTotalPrice * 0.10m, 2);
-    basketTotalPriceWithTax = basketTotalPrice + tax;
+    var discountedSubtotal = Math.Max(0, basketTotalPrice - discountAmount);
+    tax = Math.Round(discountedSubtotal * 0.10m, 2);
+    basketTotalPriceWithTax = discountedSubtotal + tax;
 }
 
 <!DOCTYPE html>
@@ -64,7 +68,11 @@
                             <tr>
                                 <td class="align-middle">@count</td>
                                 <td class="align-middle">@item.ProductName</td>
-                                <td class="align-middle">@item.Count</td>
+                                <td class="align-middle">
+                                    <form method="post" action="/Baskets/ChangeCount" class="d-inline"><input type="hidden" name="id" value="@item.BasketID" /><input type="hidden" name="change" value="-1" /><button class="btn btn-sm btn-outline-secondary" type="submit">−</button></form>
+                                    <span class="mx-2">@item.Count</span>
+                                    <form method="post" action="/Baskets/ChangeCount" class="d-inline"><input type="hidden" name="id" value="@item.BasketID" /><input type="hidden" name="change" value="1" /><button class="btn btn-sm btn-outline-secondary" type="submit">+</button></form>
+                                </td>
                                 <td class="align-middle">@item.Price</td>
                                 <td class="align-middle">@totalPrice.ToString("0.00")</td>
                                 <td class="align-middle btn-delete"><a class="btn btn-sm btn-danger" href="/Baskets/DeleteBasket/@item.BasketID"><i class="fa fa-times"></i></a></td>
@@ -74,11 +82,12 @@
                 </table>
             </div>
             <div class="col-log-4">
-                <form>
+                <form method="post" action="/Baskets/ApplyCoupon">
+                    @Html.AntiForgeryToken()
                     <div class="input-group">
-                        <input type="text" id="couponcode" class="form-control border-1 p-4" placeholder="Kupon Kodunuz" />
+                        <input type="text" name="couponCode" id="couponcode" class="form-control border-1 p-4" placeholder="Kupon Kodunuz" required />
                         <div>
-                            <a style="height:48px;padding-top:11px; margin-left:5px;" class="btn btn-warning" id="btncouponcode">Kuponu Uygula</a>
+                            <button type="submit" style="height:48px;padding-top:11px; margin-left:5px;" class="btn btn-warning">Kuponu Uygula</button>
                         </div>
                     </div>
                 </form>
@@ -91,6 +100,9 @@
                             <h6><span id="totalprice">@basketTotalPrice</span>₺</h6>
                         </div>
                         <div class="d-flex justify-content-between">
+                            <h6>İndirim @(string.IsNullOrWhiteSpace(discountCode) ? "" : $"({discountCode})")</h6><h6 class="text-success">-@discountAmount.ToString("0.00")₺</h6>
+                        </div>
+                        <div class="d-flex justify-content-between">
                             <h6 class="font-weight-medium">KDV (%10)</h6>
                             <h6 id="kdv" class="font-weight-medium">@tax.ToString("0.00")₺</h6>
                         </div>
@@ -99,7 +111,7 @@
                     <div class="pt-2">
                         <div class="d-flex justify-content-between mt-2">
                             <h5>Toplam Tutar</h5>
-                            <h5><span id="totalpricewithkdv">@basketTotalPriceWithTax</span>₺</h5>
+                            <h5><span id="totalpricewithkdv">@basketTotalPriceWithTax.ToString("0.00")</span>₺</h5>
                         </div>
                         <br />
                         <form method="post" action="/Baskets/CompleteOrder">

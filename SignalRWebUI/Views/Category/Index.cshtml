@@ -26,6 +26,8 @@
                                     <th scope="col">Durum</th>
                                     <th scope="col">Sil</th>
                                     <th scope="col">Güncelle</th>
+                                    <th scope="col">Aktif Yap</th>
+                                    <th scope="col">Pasif Yap</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -48,6 +50,8 @@
                                         </td>
                                         <td><a href="/Category/DeleteCategory/@item.CategoryID" class="btn btn-outline-danger">Sil</a></td>
                                         <td><a href="/Category/UpdateCategory/@item.CategoryID" class="btn btn-outline-success">Güncelle</a></td>
+                                        <td><a href="/Category/ChangeStatusToTrue/@item.CategoryID" class="btn btn-outline-warning">Aktif Yap</a></td>
+                                        <td><a href="/Category/ChangeStatusToFalse/@item.CategoryID" class="btn btn-outline-secondary">Pasif Yap</a></td>
                                     </tr>
                                 }
                             </tbody>

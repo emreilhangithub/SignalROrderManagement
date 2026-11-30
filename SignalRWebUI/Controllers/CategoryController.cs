@@ -55,6 +55,29 @@ namespace SignalRWebUI.Controllers
             }
             return View();
         }
+
+        public async Task<IActionResult> ChangeStatusToTrue(int id)
+        {
+            return await ChangeCategoryStatus(id, true);
+        }
+
+        public async Task<IActionResult> ChangeStatusToFalse(int id)
+        {
+            return await ChangeCategoryStatus(id, false);
+        }
+
+        private async Task<IActionResult> ChangeCategoryStatus(int id, bool status)
+        {
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.GetAsync($"https://localhost:7253/api/Category/{id}");
+            if (!response.IsSuccessStatusCode) return RedirectToAction(nameof(Index));
+            var category = JsonConvert.DeserializeObject<UpdateCategoryDto>(await response.Content.ReadAsStringAsync());
+            if (category == null) return RedirectToAction(nameof(Index));
+            category.Status = status;
+            var content = new StringContent(JsonConvert.SerializeObject(category), Encoding.UTF8, "application/json");
+            await client.PutAsync("https://localhost:7253/api/Category", content);
+            return RedirectToAction(nameof(Index));
+        }
         [HttpGet]
         public async Task<IActionResult> UpdateCategory(int id)
         {

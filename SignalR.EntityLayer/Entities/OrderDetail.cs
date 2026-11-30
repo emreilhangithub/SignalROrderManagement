@@ -7,6 +7,8 @@
         public Product Product { get; set; }
         public int Count { get; set; }
         public decimal UnitPrice { get; set; }
+        public decimal GrossTotalPrice { get; set; }
+        public decimal DiscountAmount { get; set; }
         public decimal TotalPrice { get; set; }
         public int OrderID { get; set; }
         public Order Order { get; set; }

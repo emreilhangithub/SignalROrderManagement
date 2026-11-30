@@ -29,6 +29,11 @@
                                 </select>
                             </div>
                             <div class="form-group">
+                                <label>Kupon Kodu (opsiyonel)</label>
+                                <div class="input-group"><input asp-for="CouponCode" class="form-control" placeholder="Kupon kodu giriniz" /><button type="submit" name="action" value="applyCoupon" class="btn btn-warning">Kuponu Uygula</button></div>
+                            </div>
+                            @if (ViewBag.CouponMessage != null) { <div class="alert alert-info">@ViewBag.CouponMessage</div> }
+                            <div class="form-group">
                                 <label asp-for="Order.OrderStatusID">Sipariş Durumu</label>
                                 <select asp-for="Order.OrderStatusID" asp-items="ViewBag.OrderStatuses" class="form-control" required>
                                     <option value="">Durum seçiniz</option>
@@ -80,7 +85,13 @@
                                     </div>
                                 }
                             </div>
-                            <div class="form-group text-right">
+                            <div class="row mb-3 border-top pt-3">
+                                <div class="col-md-3"><small>Ara Toplam</small><div id="subTotalLabel">@Model.Order.SubTotal.ToString("N2") ₺</div></div>
+                                <div class="col-md-3"><small>İndirim</small><div id="discountLabel">@Model.Order.DiscountAmount.ToString("N2") ₺</div></div>
+                                <div class="col-md-3"><small>KDV (@Model.Order.VatRate.ToString("N0")%)</small><div id="vatLabel">@Model.Order.VatAmount.ToString("N2") ₺</div></div>
+                                <div class="col-md-3"><strong>Genel Toplam</strong><div id="grandTotalLabel">@Model.Order.TotalPrice.ToString("N2") ₺</div></div>
+                            </div>
+                            <div class="form-group text-right border-top pt-3">
                                 <strong>Toplam: <span id="orderTotal">0,00 ₺</span></strong>
                             </div>
                             <input asp-for="Order.TotalPrice" type="hidden" id="orderTotalPrice" />
@@ -129,6 +140,7 @@
         const template = document.getElementById('orderLineTemplate');
         const totalLabel = document.getElementById('orderTotal');
         const totalInput = document.getElementById('orderTotalPrice');
+        let initialTotals = true;
         const formatPrice = value => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(value);
 
         function reindexLines() {
@@ -150,6 +162,14 @@
             });
             totalLabel.textContent = formatPrice(total);
             totalInput.value = total.toFixed(2);
+            // Ürünler değiştiğinde eski kupon sonucu geçersizdir; kupon yeniden uygulanmalıdır.
+            document.getElementById('subTotalLabel').textContent = formatPrice(total);
+            if (!initialTotals) {
+                document.getElementById('discountLabel').textContent = formatPrice(0);
+                const vat = total * 0.10;
+                document.getElementById('vatLabel').textContent = formatPrice(vat);
+                document.getElementById('grandTotalLabel').textContent = formatPrice(total + vat);
+            }
         }
 
         document.getElementById('addOrderLine').addEventListener('click', () => {
@@ -172,7 +192,19 @@
             if (event.target.matches('.product-count')) updateTotals();
         });
 
+        const couponInput = document.querySelector('input[name="CouponCode"]');
+        const applyCouponButton = document.querySelector('button[name="action"][value="applyCoupon"]');
+        if (couponInput && applyCouponButton) {
+            couponInput.addEventListener('keydown', event => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    applyCouponButton.click();
+                }
+            });
+        }
+
         reindexLines();
         updateTotals();
+        initialTotals = false;
     })();
 </script>

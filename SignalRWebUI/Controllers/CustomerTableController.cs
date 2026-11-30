@@ -177,6 +177,13 @@ namespace SignalRWebUI.Controllers
                     }
                 }
 
+                var discountResponse = await client.DeleteAsync($"https://localhost:7253/api/Basket/Discount/{menuTableId}");
+                if (!discountResponse.IsSuccessStatusCode)
+                {
+                    TempData["CustomerTableError"] = "Sepet indirimi temizlenemedi; masa seçiminiz korunuyor. Lütfen tekrar deneyin.";
+                    return RedirectToAction(nameof(CustomerTableList));
+                }
+
                 var statusResponse = await client.PostAsync(
                     $"https://localhost:7253/api/MenuTables/{menuTableId}/release", content: null);
                 if (!statusResponse.IsSuccessStatusCode)

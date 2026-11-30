@@ -62,16 +62,19 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 ![Bildirimler](Images/AdminUI/bildirim.png)
 
 ### 🔔 Sipariş Listesi
-![Bildirimler](Images/AdminUI/siparisler.png)
+![Siparis](Images/AdminUI/siparisler.png)
 
 ### 🔔 Sipariş Detayları
-![Bildirimler](Images/AdminUI/siparisdetay.png)
+![Siparis](Images/AdminUI/siparisdetay.png)
 
 ### 🔔 Sipariş Ekleme
-![Bildirimler](Images/AdminUI/siparisekleme.png)
+![Siparis](Images/AdminUI/siparisekleme.png)
 
 ### 🔔 Sipariş Güncelleme
-![Bildirimler](Images/AdminUI/siparisguncelleme.png)
+![Siparis](Images/AdminUI/siparisguncelleme.png)
+
+### 🎉 İndirim Listesi
+![İndirimKuponu](Images/AdminUI/indirimkuponu.png)
 
 ### 📋 Durumlar
 ![Durumlar](Images/AdminUI/durumlar.png)

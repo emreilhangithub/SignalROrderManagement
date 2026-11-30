@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using SignalRWebUI.Dtos.DiscountDtos;
+using SignalRWebUI.Dtos.ProductDtos;
+using SignalRWebUI.Dtos.CategoryDtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Text;
 
 namespace SignalRWebUI.Controllers
@@ -25,8 +28,9 @@ namespace SignalRWebUI.Controllers
             return View();
         }
         [HttpGet]
-        public IActionResult CreateDiscount()
+        public async Task<IActionResult> CreateDiscount()
         {
+            await LoadOptions();
             return View();
         }
         [HttpPost]
@@ -40,7 +44,8 @@ namespace SignalRWebUI.Controllers
             {
                 return RedirectToAction("Index");
             }
-            return View();
+            await LoadOptions();
+            return View(createDiscountDto);
         }
         public async Task<IActionResult> DeleteDiscount(int id)
         {
@@ -61,6 +66,7 @@ namespace SignalRWebUI.Controllers
             {
                 var jsonData = await responseMessage.Content.ReadAsStringAsync();
                 var values = JsonConvert.DeserializeObject<UpdateDiscountDto>(jsonData);
+                await LoadOptions();
                 return View(values);
             }
             return View();
@@ -76,7 +82,20 @@ namespace SignalRWebUI.Controllers
             {
                 return RedirectToAction("Index");
             }
-            return View();
+            ViewBag.Error = await responseMessage.Content.ReadAsStringAsync();
+            await LoadOptions();
+            return View(updateDiscountDto);
+        }
+
+        private async Task LoadOptions()
+        {
+            var client = _httpClientFactory.CreateClient();
+            var categories = JsonConvert.DeserializeObject<List<ResultCategoryDto>>(
+                await (await client.GetAsync("https://localhost:7253/api/Category")).Content.ReadAsStringAsync()) ?? new();
+            var products = JsonConvert.DeserializeObject<List<ResultProductDto>>(
+                await (await client.GetAsync("https://localhost:7253/api/Product")).Content.ReadAsStringAsync()) ?? new();
+            ViewBag.Categories = categories.Select(x => new SelectListItem(x.CategoryName, x.CategoryID.ToString())).ToList();
+            ViewBag.Products = products.Select(x => new SelectListItem(x.ProductName, x.ProductID.ToString())).ToList();
         }
 
         public async Task<IActionResult> ChangeStatusToTrue(int id)

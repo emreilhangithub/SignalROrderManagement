@@ -112,6 +112,11 @@
                                         <th scope="col">Masa</th>
                                         <th scope="col">Durum</th>
                                         <th scope="col">Sipariş Tarihi</th>
+                                        <th scope="col">Ara Toplam</th>
+                                        <th scope="col">Kupon</th>
+                                        <th scope="col">İndirim</th>
+                                        <th scope="col">KDV</th>
+                                        <th scope="col">KDV Oranı</th>
                                         <th scope="col">Toplam Tutar</th>
                                         <th scope="col">Sil</th>
                                         <th scope="col">Güncelle</th>
@@ -139,6 +144,11 @@
                                                 <td>@item.MenuTableName</td>
                                                 <td><span class="@badgeClass">@item.OrderStatusName</span></td>
                                                 <td>@item.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                                <td>@item.SubTotal.ToString("N2") ₺</td>
+                                                <td>@(string.IsNullOrWhiteSpace(item.DiscountCode) ? "-" : item.DiscountCode)</td>
+                                                <td>@(item.DiscountAmount > 0 ? $"-{item.DiscountAmount:N2} ₺" : "-")</td>
+                                                <td>@item.VatAmount.ToString("N2") ₺</td>
+                                                <td>%@item.VatRate.ToString("0.##")</td>
                                                 <td>@item.TotalPrice.ToString("N2") ₺</td>
                                                 <td>
                                                     <form asp-action="DeleteOrders" method="post">

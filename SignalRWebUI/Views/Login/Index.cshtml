@@ -1,39 +1,12 @@
-﻿@model LoginDto
-
-@{
-	Layout = null;
-}
-
+@model LoginDto
+@{ Layout = null; }
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 <head>
-	<meta charset="utf-8">
-	<title>SignalR Restaurant Giriş Sayfası</title>
-	<!-- Mobile Specific Metas -->
-	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-	<!-- Font-->
-	<link rel="stylesheet" type="text/css" href="~/colorlib-regform-32/css/nunito-font.css">
-	<!-- Main Style Css -->
-	<link rel="stylesheet" href="~/colorlib-regform-32/css/style.css" />
-</head>
-<body class="form-v6">
-	<div class="page-content">
-		<div class="form-v6-content">
-			<div class="form-left">
-				<img src="~/colorlib-regform-32/images/Sauce1.jpg" alt="form" style="width:484px; height:584px">
-			</div>
-			<form class="form-detail" method="post">
-				<h2>Admin Giriş Formu</h2>
-				<div class="form-row">
-					<input type="text" id="full-name" asp-for="Username" class="input-text" placeholder="Kullanıcı Adınız" required>
-				</div>
-				<div class="form-row">
-					<input type="password" id="password" class="input-text" placeholder="Şifreniz" asp-for="Password" required>
-				</div>
-
-				<button class="btn btn-dark">Giriş Yap</button>
-			</form>
-		</div>
-	</div>
-</body>
-</html>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SignalR Restaurant | Giriş</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,Arial,sans-serif;color:#fff;background:#071522}.login-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px;background:linear-gradient(120deg,rgba(3,17,31,.96),rgba(5,34,52,.82)),url('/colorlib-regform-32/images/Sauce1.jpg') center/cover no-repeat}.login-card{width:min(980px,100%);min-height:580px;display:grid;grid-template-columns:1.05fr .95fr;border:1px solid rgba(255,255,255,.15);border-radius:24px;overflow:hidden;background:rgba(11,25,38,.78);box-shadow:0 28px 70px rgba(0,0,0,.4);backdrop-filter:blur(12px)}.intro{padding:58px 54px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,rgba(0,205,230,.14),transparent 55%)}.brand{font-size:24px;font-weight:700}.brand span,.intro h1 span{color:#18d4df}.intro h1{font-size:46px;line-height:1.08;margin:0 0 18px;font-weight:800}.intro p{max-width:390px;color:#b7c7d4;line-height:1.7;margin:0}.accent{width:92px;height:4px;border-radius:5px;background:#18d4df;margin:28px 0}.login-panel{padding:58px 54px;background:rgba(255,255,255,.97);color:#172533;display:flex;flex-direction:column;justify-content:center}.login-panel h2{margin:0 0 8px;font-size:30px}.subtitle{color:#6c7b87;margin:0 0 32px}.field{margin-bottom:20px}.field label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:#52616d}.field input{width:100%;height:50px;border:1px solid #d7e0e6;border-radius:10px;padding:0 15px;font-size:15px;outline:none}.field input:focus{border-color:#18bfcf;box-shadow:0 0 0 3px rgba(24,191,207,.15)}.submit{width:100%;height:52px;border:0;border-radius:10px;background:#ffb82e;color:#172533;font-size:16px;font-weight:700;cursor:pointer}.hint{font-size:12px;color:#8b98a2;text-align:center;margin-top:20px}@@media(max-width:760px){.login-shell{padding:16px}.login-card{grid-template-columns:1fr;min-height:0}.intro{padding:34px;min-height:260px}.intro h1{font-size:34px}.intro p{display:none}.login-panel{padding:34px}}
+</style></head>
+<body><main class="login-shell"><section class="login-card"><div class="intro"><div class="brand">SignalR <span>Restaurant</span></div><div><div class="accent"></div><h1>Yönetim<br><span>Paneline Hoş Geldiniz</span></h1><p>Siparişleri, masaları ve restoran operasyonunu tek bir ekrandan gerçek zamanlı olarak yönetin.</p></div><small style="color:#8ea4b5">SignalR Restaurant Management</small></div><form class="login-panel" method="post"><h2>Admin Girişi</h2><p class="subtitle">Devam etmek için hesabınıza giriş yapın.</p><div class="field"><label asp-for="Username">Kullanıcı adı</label><input asp-for="Username" autocomplete="username" placeholder="Kullanıcı adınızı girin" required /></div><div class="field"><label asp-for="Password">Şifre</label><input asp-for="Password" type="password" autocomplete="current-password" placeholder="Şifrenizi girin" required /></div><button class="submit" type="submit">Giriş Yap&nbsp; →</button><div class="hint">SignalR Restaurant yönetim paneli</div></form></section></main></body></html>

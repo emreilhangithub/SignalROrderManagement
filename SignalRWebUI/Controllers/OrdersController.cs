@@ -6,6 +6,7 @@ using SignalRWebUI.Dtos.MenuTableDtos;
 using SignalRWebUI.Dtos.OrderDtos;
 using SignalRWebUI.Dtos.OrderStatusDtos;
 using SignalRWebUI.Dtos.ProductDtos;
+using SignalRWebUI.Dtos.DiscountDtos;
 using SignalRWebUI.Models;
 using System.Text;
 
@@ -155,7 +156,7 @@ namespace SignalRWebUI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateOrders(CreateOrderViewModel model)
+        public async Task<IActionResult> CreateOrders(CreateOrderViewModel model, string? action)
         {
             var client = _httpClientFactory.CreateClient();
             // Yeni siparişler daima Sipariş Alındı durumunda ve sunucu saatinde oluşturulur.
@@ -188,7 +189,32 @@ namespace SignalRWebUI.Controllers
             }
 
             var productById = selectedProducts.ToDictionary(product => product.ProductID);
-            model.Order.TotalPrice = selectedLines.Sum(line => productById[line.ProductID].Price * line.Count);
+            var subtotal = selectedLines.Sum(line => productById[line.ProductID].Price * line.Count);
+            var discount = (ResultDiscountDto?)null;
+            if (!string.IsNullOrWhiteSpace(model.CouponCode))
+            {
+                var discountResponse = await client.GetAsync("https://localhost:7253/api/Discount");
+                var discounts = JsonConvert.DeserializeObject<List<ResultDiscountDto>>(await discountResponse.Content.ReadAsStringAsync()) ?? new();
+                discount = discounts.FirstOrDefault(x => x.Status && string.Equals(x.Code, model.CouponCode.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (discount == null) ModelState.AddModelError(string.Empty, "Geçersiz veya pasif kupon kodu.");
+                else if (discount.StartDate.HasValue && discount.StartDate > DateTime.Now || discount.EndDate.HasValue && discount.EndDate < DateTime.Now) ModelState.AddModelError(string.Empty, "Kuponun geçerlilik tarihi dolmuş.");
+                else if (discount.UsageLimit.HasValue && discount.UsedCount >= discount.UsageLimit) ModelState.AddModelError(string.Empty, "Kupon kullanım limitine ulaşmış.");
+                else if (subtotal < (discount.MinimumCartAmount ?? 0)) ModelState.AddModelError(string.Empty, $"Bu kupon için minimum sepet tutarı {discount.MinimumCartAmount:N2} ₺ olmalıdır.");
+            }
+            if (!ModelState.IsValid) { model.Products = products; await LoadMenuTablesAsync(model.Order.MenuTableID); await LoadOrderStatusesAsync(1); return View(model); }
+            var eligible = discount == null ? 0 : selectedLines.Where(line => (!discount.ProductID.HasValue || line.ProductID == discount.ProductID) && (!discount.CategoryID.HasValue || productById[line.ProductID].CategoryID == discount.CategoryID)).Sum(line => productById[line.ProductID].Price * line.Count);
+            if (discount != null && (discount.ProductID.HasValue || discount.CategoryID.HasValue) && eligible <= 0) { ModelState.AddModelError(string.Empty, "Kuponun geçerli olduğu ürün siparişte bulunmuyor."); model.Products = products; await LoadMenuTablesAsync(model.Order.MenuTableID); await LoadOrderStatusesAsync(1); return View(model); }
+            var discountAmount = discount == null ? 0 : (discount.DiscountType == "Fixed" ? Math.Min(discount.CouponAmount ?? 0, eligible == 0 ? subtotal : eligible) : (eligible == 0 ? subtotal : eligible) * (discount.CouponAmount ?? 0) / 100m);
+            var discountedSubtotal = subtotal - discountAmount; var vat = discountedSubtotal * .10m;
+            model.Order.SubTotal = subtotal; model.Order.DiscountID = discount?.DiscountID; model.Order.DiscountCode = discount?.Code; model.Order.DiscountAmount = discountAmount; model.Order.VatRate = 10; model.Order.VatAmount = vat; model.Order.TotalPrice = discountedSubtotal + vat;
+            if (string.Equals(action, "applyCoupon", StringComparison.OrdinalIgnoreCase))
+            {
+                ViewBag.CouponMessage = discount == null ? "Kupon uygulanmadı." : $"Kupon uygulandı: -{discountAmount:N2} ₺";
+                model.Products = products;
+                await LoadMenuTablesAsync(model.Order.MenuTableID);
+                await LoadOrderStatusesAsync(1);
+                return View(model);
+            }
             var jsonData = JsonConvert.SerializeObject(model.Order);
             using var content = new StringContent(jsonData, Encoding.UTF8, "application/json");
             var response = await client.PostAsync(ApiUrl, content);
@@ -201,12 +227,17 @@ namespace SignalRWebUI.Controllers
                     foreach (var line in selectedLines)
                     {
                         var product = productById[line.ProductID];
+                        var gross = product.Price * line.Count;
+                        var eligibleLine = discount == null || (!discount.ProductID.HasValue || line.ProductID == discount.ProductID) && (!discount.CategoryID.HasValue || product.CategoryID == discount.CategoryID);
+                        var lineDiscount = eligibleLine && eligible > 0 ? discountAmount * gross / eligible : 0;
                         var detail = new
                         {
                             ProductID = line.ProductID,
                             Count = line.Count,
                             UnitPrice = product.Price,
-                            TotalPrice = product.Price * line.Count,
+                            TotalPrice = gross - lineDiscount,
+                            GrossTotalPrice = gross,
+                            DiscountAmount = lineDiscount,
                             OrderID = orderId
                         };
                         using var detailContent = new StringContent(
@@ -298,6 +329,7 @@ namespace SignalRWebUI.Controllers
             var model = new UpdateOrderViewModel
             {
                 Order = order,
+                CouponCode = order.DiscountCode,
                 OrderDetails = details.Select(detail => new CreateOrderDetailLineViewModel
                 {
                     OrderDetailID = detail.OrderDetailID,
@@ -318,7 +350,7 @@ namespace SignalRWebUI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateOrders(UpdateOrderViewModel model)
+        public async Task<IActionResult> UpdateOrders(UpdateOrderViewModel model, string? action)
         {
             var client = _httpClientFactory.CreateClient();
             model.OrderDetails ??= new List<CreateOrderDetailLineViewModel>();
@@ -353,6 +385,51 @@ namespace SignalRWebUI.Controllers
             }
 
             var productById = selectedProducts.ToDictionary(product => product.ProductID);
+            var subtotal = validLines.Sum(line => productById[line.ProductID].Price * line.Count);
+            ResultDiscountDto? discount = null;
+            if (!string.IsNullOrWhiteSpace(model.CouponCode))
+            {
+                var discountResponse = await client.GetAsync("https://localhost:7253/api/Discount");
+                var discounts = JsonConvert.DeserializeObject<List<ResultDiscountDto>>(await discountResponse.Content.ReadAsStringAsync()) ?? new();
+                discount = discounts.FirstOrDefault(x => x.Status && string.Equals(x.Code, model.CouponCode.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (discount == null) ModelState.AddModelError(string.Empty, "Geçersiz veya pasif kupon kodu.");
+                else if ((discount.StartDate.HasValue && discount.StartDate > DateTime.Now) || (discount.EndDate.HasValue && discount.EndDate < DateTime.Now)) ModelState.AddModelError(string.Empty, "Kuponun geçerlilik tarihi uygun değil.");
+                else if (discount.UsageLimit.HasValue && discount.UsedCount >= discount.UsageLimit) ModelState.AddModelError(string.Empty, "Kupon kullanım limitine ulaşmış.");
+                else if (subtotal < (discount.MinimumCartAmount ?? 0)) ModelState.AddModelError(string.Empty, $"Bu kupon için minimum sepet tutarı {discount.MinimumCartAmount:N2} ₺ olmalıdır.");
+            }
+            if (!ModelState.IsValid)
+            {
+                model.Products = products;
+                await LoadMenuTablesAsync(model.Order.MenuTableID);
+                await LoadOrderStatusesAsync(model.Order.OrderStatusID);
+                return View(model);
+            }
+            var eligible = discount == null ? 0 : validLines.Where(line => (!discount.ProductID.HasValue || line.ProductID == discount.ProductID) && (!discount.CategoryID.HasValue || productById[line.ProductID].CategoryID == discount.CategoryID)).Sum(line => productById[line.ProductID].Price * line.Count);
+            if (discount != null && (discount.ProductID.HasValue || discount.CategoryID.HasValue) && eligible <= 0)
+            {
+                ModelState.AddModelError(string.Empty, "Kuponun geçerli olduğu ürün siparişte bulunmuyor.");
+                model.Products = products;
+                await LoadMenuTablesAsync(model.Order.MenuTableID);
+                await LoadOrderStatusesAsync(model.Order.OrderStatusID);
+                return View(model);
+            }
+            var discountAmount = discount == null ? 0 : (discount.DiscountType == "Fixed" ? Math.Min(discount.CouponAmount ?? 0, eligible == 0 ? subtotal : eligible) : (eligible == 0 ? subtotal : eligible) * (discount.CouponAmount ?? 0) / 100m);
+            var discountedSubtotal = subtotal - discountAmount;
+            model.Order.SubTotal = subtotal;
+            model.Order.DiscountID = discount?.DiscountID;
+            model.Order.DiscountCode = discount?.Code;
+            model.Order.DiscountAmount = discountAmount;
+            model.Order.VatRate = 10;
+            model.Order.VatAmount = discountedSubtotal * .10m;
+            model.Order.TotalPrice = discountedSubtotal + model.Order.VatAmount;
+            if (string.Equals(action, "applyCoupon", StringComparison.OrdinalIgnoreCase))
+            {
+                ViewBag.CouponMessage = discount == null ? "Kupon uygulanmadı." : $"Kupon uygulandı: -{discountAmount:N2} ₺";
+                model.Products = products;
+                await LoadMenuTablesAsync(model.Order.MenuTableID);
+                await LoadOrderStatusesAsync(model.Order.OrderStatusID);
+                return View(model);
+            }
             foreach (var removedDetail in existingDetails.Where(detail => !submittedIds.Contains(detail.OrderDetailID)))
             {
                 var deleteResponse = await client.DeleteAsync($"{OrderDetailsApiUrl}/{removedDetail.OrderDetailID}");
@@ -375,7 +452,9 @@ namespace SignalRWebUI.Controllers
                         ProductID = line.ProductID,
                         Count = line.Count,
                         UnitPrice = unitPrice,
-                        TotalPrice = unitPrice * line.Count,
+                        TotalPrice = unitPrice * line.Count - (discount != null && eligible > 0 ? discountAmount * (unitPrice * line.Count) / eligible : 0),
+                        GrossTotalPrice = unitPrice * line.Count,
+                        DiscountAmount = discount != null && eligible > 0 ? discountAmount * (unitPrice * line.Count) / eligible : 0,
                         OrderID = model.Order.OrderID
                     };
                     using var detailContent = new StringContent(JsonConvert.SerializeObject(detail), Encoding.UTF8, "application/json");
@@ -393,7 +472,9 @@ namespace SignalRWebUI.Controllers
                         ProductID = line.ProductID,
                         Count = line.Count,
                         UnitPrice = unitPrice,
-                        TotalPrice = unitPrice * line.Count,
+                        TotalPrice = unitPrice * line.Count - (discount != null && eligible > 0 ? discountAmount * (unitPrice * line.Count) / eligible : 0),
+                        GrossTotalPrice = unitPrice * line.Count,
+                        DiscountAmount = discount != null && eligible > 0 ? discountAmount * (unitPrice * line.Count) / eligible : 0,
                         OrderID = model.Order.OrderID
                     };
                     using var detailContent = new StringContent(JsonConvert.SerializeObject(detail), Encoding.UTF8, "application/json");
@@ -406,7 +487,6 @@ namespace SignalRWebUI.Controllers
                 }
             }
 
-            model.Order.TotalPrice = validLines.Sum(line => productById[line.ProductID].Price * line.Count);
             var jsonData = JsonConvert.SerializeObject(model.Order);
             using var content = new StringContent(jsonData, Encoding.UTF8, "application/json");
             var response = await client.PutAsync(ApiUrl, content);

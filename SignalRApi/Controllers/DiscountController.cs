@@ -42,12 +42,43 @@ namespace SignalRApi.Controllers
         public IActionResult GetDiscount(int id)
         {
             var value = _discountService.TGetByID(id);
-            return Ok(_mapper.Map<GetDiscountDto>(value));
+            if (value == null) return NotFound();
+            return Ok(new GetDiscountDto
+            {
+                DiscountID = value.DiscountID,
+                Title = value.Title,
+                Description = value.Description,
+                ImageUrl = value.ImageUrl,
+                Status = value.Status,
+                Code = value.Code,
+                DiscountType = value.DiscountType,
+                CouponAmount = value.CouponAmount,
+                StartDate = value.StartDate,
+                EndDate = value.EndDate,
+                MinimumCartAmount = value.MinimumCartAmount,
+                UsageLimit = value.UsageLimit,
+                ProductID = value.ProductID,
+                CategoryID = value.CategoryID
+            });
         }
         [HttpPut]
         public IActionResult UpdateDiscount(UpdateDiscountDto updateDiscountDto)
         {
-            var value = _mapper.Map<Discount>(updateDiscountDto);
+            var value = _discountService.TGetByID(updateDiscountDto.DiscountID);
+            if (value == null) return NotFound();
+            value.Title = updateDiscountDto.Title;
+            value.Description = updateDiscountDto.Description;
+            value.ImageUrl = updateDiscountDto.ImageUrl;
+            value.Status = updateDiscountDto.Status;
+            value.Code = updateDiscountDto.Code;
+            value.DiscountType = updateDiscountDto.DiscountType;
+            value.CouponAmount = updateDiscountDto.CouponAmount;
+            value.MinimumCartAmount = updateDiscountDto.MinimumCartAmount;
+            value.StartDate = updateDiscountDto.StartDate;
+            value.EndDate = updateDiscountDto.EndDate;
+            value.UsageLimit = updateDiscountDto.UsageLimit;
+            value.ProductID = updateDiscountDto.ProductID;
+            value.CategoryID = updateDiscountDto.CategoryID;
             _discountService.TUpdate(value);
             return Ok("İndirim Bilgisi Güncellendi");
         }
