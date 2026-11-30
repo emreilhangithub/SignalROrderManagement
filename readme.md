@@ -8,6 +8,9 @@ SignalR teknolojisi sayesinde anlık bildirim, mesajlaşma, sepet işlemleri, ma
 
 Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve sürdürülebilir kod geliştirme yaklaşımları gözetilmiştir.
 
+# 📸 Proje 	Kapağı
+![Ana Sayfa](Images/Linkedin/01-linkedinkapak.png)
+
 # 📸 Projeden Görseller
 
 ## 🖥️ Müşteri Arayüzü
