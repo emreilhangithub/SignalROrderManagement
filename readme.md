@@ -237,12 +237,9 @@ Proje tamamlanmış bir eğitim uygulaması olmakla birlikte, gerçek bir restor
 
 **Planlanan geliştirmeler:**
 
-- Kupon ve kampanya sisteminin tamamlanması
 - Sipariş, rezervasyon ve mesajlar için e-posta/bildirim otomasyonu
 - Ürün değerlendirme ve müşteri yorumları
 - Türkçe yemek tarifi yönetimi
-- Masa seçimi ve QR kod sipariş akışının geliştirilmesi
-- Sepet ve sipariş süreçlerinin iyileştirilmesi
 
 ---
 
