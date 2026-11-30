@@ -571,12 +571,11 @@ namespace SignalR.DataAccessLayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderID"), 1L, 1);
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime>("OrderDate")
-                        .HasColumnType("Date");
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("OrderStatusID")
+                        .HasColumnType("int");
 
                     b.Property<string>("TableNumber")
                         .IsRequired()
@@ -586,6 +585,8 @@ namespace SignalR.DataAccessLayer.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("OrderID");
+
+                    b.HasIndex("OrderStatusID");
 
                     b.ToTable("Orders");
                 });
@@ -620,6 +621,23 @@ namespace SignalR.DataAccessLayer.Migrations
                     b.HasIndex("ProductID");
 
                     b.ToTable("OrderDetails");
+                });
+
+            modelBuilder.Entity("SignalR.EntityLayer.Entities.OrderStatus", b =>
+                {
+                    b.Property<int>("OrderStatusID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderStatusID"), 1L, 1);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("OrderStatusID");
+
+                    b.ToTable("OrderStatuses");
                 });
 
             modelBuilder.Entity("SignalR.EntityLayer.Entities.Product", b =>
@@ -822,6 +840,15 @@ namespace SignalR.DataAccessLayer.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("SignalR.EntityLayer.Entities.Order", b =>
+                {
+                    b.HasOne("SignalR.EntityLayer.Entities.OrderStatus", "OrderStatus")
+                        .WithMany("Orders")
+                        .HasForeignKey("OrderStatusID");
+
+                    b.Navigation("OrderStatus");
+                });
+
             modelBuilder.Entity("SignalR.EntityLayer.Entities.OrderDetail", b =>
                 {
                     b.HasOne("SignalR.EntityLayer.Entities.Order", "Order")
@@ -865,6 +892,11 @@ namespace SignalR.DataAccessLayer.Migrations
             modelBuilder.Entity("SignalR.EntityLayer.Entities.Order", b =>
                 {
                     b.Navigation("OrderDetails");
+                });
+
+            modelBuilder.Entity("SignalR.EntityLayer.Entities.OrderStatus", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("SignalR.EntityLayer.Entities.Product", b =>

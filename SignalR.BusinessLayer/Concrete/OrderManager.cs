@@ -27,6 +27,16 @@ namespace SignalR.BusinessLayer.Concrete
             _orderDal.Delete(entity);
         }
 
+        public List<Order> TGetOrdersWithStatus()
+        {
+            return _orderDal.GetOrdersWithStatus();
+        }
+
+        public Order TGetOrderWithStatusByID(int id)
+        {
+            return _orderDal.GetOrderWithStatusByID(id);
+        }
+
         public Order TGetByID(int id)
         {
             return _orderDal.GetByID(id);

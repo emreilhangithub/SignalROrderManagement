@@ -1,0 +1,178 @@
+@model UpdateOrderViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Sipariş Güncelle";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+}
+
+<div class="content">
+    <div class="container-fluid">
+        <h4 class="page-title">Sipariş İşlemleri</h4>
+        <div class="row">
+            <div class="col-md-12">
+                <form asp-action="UpdateOrders" method="post" id="updateOrderForm">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Sipariş Güncelleme Sayfası</div>
+                        </div>
+                        <div class="card-body">
+                            @if (ViewBag.Error != null)
+                            {
+                                <div class="alert alert-danger">@ViewBag.Error</div>
+                            }
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input asp-for="Order.OrderID" type="hidden" />
+                            <div class="form-group">
+                                <label asp-for="Order.TableNumber">Masa Numarası</label>
+                                <select asp-for="Order.TableNumber" asp-items="ViewBag.MenuTables" class="form-control" required>
+                                    <option value="">Masa seçiniz</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Order.OrderStatusID">Sipariş Durumu</label>
+                                <select asp-for="Order.OrderStatusID" asp-items="ViewBag.OrderStatuses" class="form-control" required>
+                                    <option value="">Durum seçiniz</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Order.OrderDate">Sipariş Tarihi</label>
+                                <input asp-for="Order.OrderDate" type="datetime-local" class="form-control" />
+                            </div>
+
+                            <hr />
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">Sipariş Ürünleri</h5>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="addOrderLine">Ürün Ekle</button>
+                            </div>
+                            <div id="orderLines">
+                                @for (var i = 0; i < Model.OrderDetails.Count; i++)
+                                {
+                                    <div class="row align-items-end order-line mb-2">
+                                        <input type="hidden" class="detail-id" value="@Model.OrderDetails[i].OrderDetailID" />
+                                        <div class="col-md-6 form-group">
+                                            <label>Ürün</label>
+                                            <select class="form-control product-select" required>
+                                                <option value="">Ürün seçiniz</option>
+                                                @foreach (var product in Model.Products)
+                                                {
+                                                    if (Model.OrderDetails[i].ProductID == product.ProductID)
+                                                    {
+                                                        <option value="@product.ProductID" data-price="@product.Price.ToString(CultureInfo.InvariantCulture)" selected>@product.ProductName - @product.Price.ToString("N2") ₺</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@product.ProductID" data-price="@product.Price.ToString(CultureInfo.InvariantCulture)">@product.ProductName - @product.Price.ToString("N2") ₺</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2 form-group">
+                                            <label>Adet</label>
+                                            <input type="number" min="1" value="@Math.Max(1, Model.OrderDetails[i].Count)" class="form-control product-count" required />
+                                        </div>
+                                        <div class="col-md-2 form-group">
+                                            <label>Birim Fiyat</label>
+                                            <input type="text" class="form-control unit-price" readonly />
+                                        </div>
+                                        <div class="col-md-2 form-group">
+                                            <button type="button" class="btn btn-outline-danger remove-order-line">Çıkar</button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="form-group text-right">
+                                <strong>Toplam: <span id="orderTotal">0,00 ₺</span></strong>
+                            </div>
+                            <input asp-for="Order.TotalPrice" type="hidden" id="orderTotalPrice" />
+                        </div>
+                        <div class="card-action">
+                            <button type="submit" class="btn btn-primary">Siparişi Güncelle</button>
+                            <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="orderLineTemplate">
+    <div class="row align-items-end order-line mb-2">
+        <input type="hidden" class="detail-id" value="0" />
+        <div class="col-md-6 form-group">
+            <label>Ürün</label>
+            <select class="form-control product-select" required>
+                <option value="">Ürün seçiniz</option>
+                @foreach (var product in Model.Products)
+                {
+                    <option value="@product.ProductID" data-price="@product.Price.ToString(CultureInfo.InvariantCulture)">@product.ProductName - @product.Price.ToString("N2") ₺</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 form-group">
+            <label>Adet</label>
+            <input type="number" min="1" value="1" class="form-control product-count" required />
+        </div>
+        <div class="col-md-2 form-group">
+            <label>Birim Fiyat</label>
+            <input type="text" class="form-control unit-price" readonly />
+        </div>
+        <div class="col-md-2 form-group">
+            <button type="button" class="btn btn-outline-danger remove-order-line">Çıkar</button>
+        </div>
+    </div>
+</template>
+
+<script>
+    (() => {
+        const lines = document.getElementById('orderLines');
+        const template = document.getElementById('orderLineTemplate');
+        const totalLabel = document.getElementById('orderTotal');
+        const totalInput = document.getElementById('orderTotalPrice');
+        const formatPrice = value => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(value);
+
+        function reindexLines() {
+            lines.querySelectorAll('.order-line').forEach((row, index) => {
+                row.querySelector('.detail-id').name = `OrderDetails[${index}].OrderDetailID`;
+                row.querySelector('.product-select').name = `OrderDetails[${index}].ProductID`;
+                row.querySelector('.product-count').name = `OrderDetails[${index}].Count`;
+            });
+        }
+
+        function updateTotals() {
+            let total = 0;
+            lines.querySelectorAll('.order-line').forEach(row => {
+                const select = row.querySelector('.product-select');
+                const count = Math.max(1, parseInt(row.querySelector('.product-count').value || '1', 10));
+                const price = Number(select.selectedOptions[0]?.dataset.price || 0);
+                row.querySelector('.unit-price').value = formatPrice(price);
+                total += price * count;
+            });
+            totalLabel.textContent = formatPrice(total);
+            totalInput.value = total.toFixed(2);
+        }
+
+        document.getElementById('addOrderLine').addEventListener('click', () => {
+            lines.appendChild(template.content.cloneNode(true));
+            reindexLines();
+            updateTotals();
+        });
+
+        lines.addEventListener('click', event => {
+            if (event.target.classList.contains('remove-order-line')) {
+                event.target.closest('.order-line').remove();
+                reindexLines();
+                updateTotals();
+            }
+        });
+        lines.addEventListener('change', event => {
+            if (event.target.matches('.product-select, .product-count')) updateTotals();
+        });
+        lines.addEventListener('input', event => {
+            if (event.target.matches('.product-count')) updateTotals();
+        });
+
+        reindexLines();
+        updateTotals();
+    })();
+</script>

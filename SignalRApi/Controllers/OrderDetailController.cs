@@ -22,8 +22,15 @@ namespace SignalRApi.Controllers
         [HttpGet]
         public IActionResult OrderDetailList()
         {
-            var values = _mapper.Map<List<ResultOrderDetailDto>>(_orderDetailService.TGetListAll());
+            var values = _mapper.Map<List<ResultOrderDetailDto>>(_orderDetailService.TGetOrderDetailsWithProduct());
             return Ok(values);
+        }
+
+        [HttpGet("ByOrder/{orderId}")]
+        public IActionResult GetOrderDetailsByOrderID(int orderId)
+        {
+            var values = _orderDetailService.TGetOrderDetailsByOrderID(orderId);
+            return Ok(_mapper.Map<List<ResultOrderDetailDto>>(values));
         }
 
         [HttpPost]

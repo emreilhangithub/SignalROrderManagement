@@ -11,33 +11,41 @@ namespace SignalRApi.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly IOrderService _orderService;
+        private readonly IOrderStatusService _orderStatusService;
         private readonly IMapper _mapper;
 
-        public OrdersController(IOrderService orderService, IMapper mapper)
+        public OrdersController(IOrderService orderService, IOrderStatusService orderStatusService, IMapper mapper)
         {
             _orderService = orderService;
+            _orderStatusService = orderStatusService;
             _mapper = mapper;
         }
 
         [HttpGet]
         public IActionResult OrderList()
         {
-            var values = _mapper.Map<List<ResultOrderDto>>(_orderService.TGetListAll());
+            var values = _mapper.Map<List<ResultOrderDto>>(_orderService.TGetOrdersWithStatus());
             return Ok(values);
         }
 
         [HttpPost]
         public IActionResult CreateOrder(CreateOrderDto createOrderDto)
         {
+            if (!createOrderDto.OrderStatusID.HasValue ||
+                _orderStatusService.TGetByID(createOrderDto.OrderStatusID.Value) == null)
+            {
+                return BadRequest("Geçersiz sipariş durumu.");
+            }
+
             var value = _mapper.Map<Order>(createOrderDto);
             _orderService.TAdd(value);
-            return Ok("Sipariş eklendi");
+            return Ok(value.OrderID);
         }
 
         [HttpDelete("{id}")]
         public IActionResult DeleteOrder(int id)
         {
-            var value = _orderService.TGetByID(id);
+            var value = _orderService.TGetOrderWithStatusByID(id);
             if (value == null)
             {
                 return NotFound();
@@ -50,6 +58,12 @@ namespace SignalRApi.Controllers
         [HttpPut]
         public IActionResult UpdateOrder(UpdateOrderDto updateOrderDto)
         {
+            if (updateOrderDto.OrderStatusID.HasValue &&
+                _orderStatusService.TGetByID(updateOrderDto.OrderStatusID.Value) == null)
+            {
+                return BadRequest("Geçersiz sipariş durumu.");
+            }
+
             var existingOrder = _orderService.TGetByID(updateOrderDto.OrderID);
             if (existingOrder == null)
             {
@@ -64,7 +78,7 @@ namespace SignalRApi.Controllers
         [HttpGet("{id}")]
         public IActionResult GetOrder(int id)
         {
-            var value = _orderService.TGetByID(id);
+            var value = _orderService.TGetOrderWithStatusByID(id);
             if (value == null)
             {
                 return NotFound();

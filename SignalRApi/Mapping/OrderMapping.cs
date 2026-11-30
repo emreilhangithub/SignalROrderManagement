@@ -8,10 +8,17 @@ namespace SignalRApi.Mapping
     {
         public OrderMapping()
         {
-            CreateMap<Order, ResultOrderDto>().ReverseMap();
-            CreateMap<Order, CreateOrderDto>().ReverseMap();
-            CreateMap<Order, GetOrderDto>().ReverseMap();
-            CreateMap<Order, UpdateOrderDto>().ReverseMap();
+            CreateMap<Order, ResultOrderDto>()
+                .ForMember(dto => dto.OrderStatusName, options => options.MapFrom(order =>
+                    order.OrderStatus == null ? string.Empty : order.OrderStatus.Name));
+            CreateMap<Order, CreateOrderDto>().ReverseMap()
+                .ForMember(order => order.OrderStatus, options => options.Ignore());
+            CreateMap<Order, GetOrderDto>()
+                .ForMember(dto => dto.OrderStatusName, options => options.MapFrom(order =>
+                    order.OrderStatus == null ? string.Empty : order.OrderStatus.Name));
+            CreateMap<Order, UpdateOrderDto>().ReverseMap()
+                .ForMember(order => order.OrderStatus, options => options.Ignore())
+                .ForMember(order => order.OrderStatusID, options => options.Condition(dto => dto.OrderStatusID.HasValue));
         }
     }
 }

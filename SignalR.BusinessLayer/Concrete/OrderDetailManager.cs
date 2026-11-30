@@ -27,6 +27,16 @@ namespace SignalR.BusinessLayer.Concrete
             return _orderDetailDal.GetByID(id);
         }
 
+        public List<OrderDetail> TGetOrderDetailsWithProduct()
+        {
+            return _orderDetailDal.GetOrderDetailsWithProduct();
+        }
+
+        public List<OrderDetail> TGetOrderDetailsByOrderID(int orderId)
+        {
+            return _orderDetailDal.GetOrderDetailsByOrderID(orderId);
+        }
+
         public List<OrderDetail> TGetListAll()
         {
             return _orderDetailDal.GetListAll();

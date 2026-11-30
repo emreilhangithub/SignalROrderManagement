@@ -40,6 +40,9 @@ namespace SignalR.BusinessLayer.Container
             services.AddScoped<IOrderService, OrderManager>();
             services.AddScoped<IOrderDal, EfOrderDal>();
 
+            services.AddScoped<IOrderStatusService, OrderStatusManager>();
+            services.AddScoped<IOrderStatusDal, EfOrderStatusDal>();
+
             services.AddScoped<IOrderDetailService, OrderDetailManager>();
             services.AddScoped<IOrderDetailDal, EfOrderDetailDal>();
 

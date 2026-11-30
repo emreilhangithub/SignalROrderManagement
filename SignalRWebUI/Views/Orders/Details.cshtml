@@ -1,0 +1,75 @@
+@model OrderDetailsViewModel
+@{
+    ViewData["Title"] = "Sipariş Detayları";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+}
+
+<div class="content">
+    <div class="container-fluid">
+        <h4 class="page-title">Sipariş Detayları</h4>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Sipariş #@Model.Order.OrderID</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-sub">
+                            Masa: @Model.Order.TableNumber |
+                            Durum: @Model.Order.OrderStatusName |
+                            Tarih: @Model.Order.OrderDate.ToString("dd.MM.yyyy HH:mm") |
+                            Toplam: @Model.Order.TotalPrice.ToString("N2") ₺
+                        </div>
+
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger">@ViewBag.Error</div>
+                        }
+
+                        <div class="table-responsive">
+                            <table class="table mt-3">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Ürün</th>
+                                        <th scope="col">Adet</th>
+                                        <th scope="col">Birim Fiyat</th>
+                                        <th scope="col">Satır Toplamı</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.OrderDetails.Count > 0)
+                                    {
+                                        var count = 0;
+                                        foreach (var item in Model.OrderDetails)
+                                        {
+                                            count++;
+                                            <tr>
+                                                <th>@count</th>
+                                                <td>@item.ProductName</td>
+                                                <td>@item.Count</td>
+                                                <td>@item.UnitPrice.ToString("N2") ₺</td>
+                                                <td>@item.TotalPrice.ToString("N2") ₺</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr><td colspan="5" class="text-center">Bu sipariş için henüz ürün detayı eklenmemiş.</td></tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="4" class="text-right">Sipariş Toplamı</th>
+                                        <th>@Model.Order.TotalPrice.ToString("N2") ₺</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <a asp-action="Index" class="btn btn-outline-primary">Sipariş Listesine Dön</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
