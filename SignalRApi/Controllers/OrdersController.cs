@@ -12,12 +12,14 @@ namespace SignalRApi.Controllers
     {
         private readonly IOrderService _orderService;
         private readonly IOrderStatusService _orderStatusService;
+        private readonly IMenuTableService _menuTableService;
         private readonly IMapper _mapper;
 
-        public OrdersController(IOrderService orderService, IOrderStatusService orderStatusService, IMapper mapper)
+        public OrdersController(IOrderService orderService, IOrderStatusService orderStatusService, IMenuTableService menuTableService, IMapper mapper)
         {
             _orderService = orderService;
             _orderStatusService = orderStatusService;
+            _menuTableService = menuTableService;
             _mapper = mapper;
         }
 
@@ -37,8 +39,25 @@ namespace SignalRApi.Controllers
                 return BadRequest("Geçersiz sipariş durumu.");
             }
 
+            var table = FindTable(createOrderDto.TableNumber);
+            if (table == null)
+            {
+                return BadRequest("Seçilen masa bulunamadı.");
+            }
+
+            if (IsActiveStatus(createOrderDto.OrderStatusID) && table.Status)
+            {
+                return Conflict("Bu masa dolu. Önce mevcut masa hesabını kapatın veya siparişi iptal edin.");
+            }
+
             var value = _mapper.Map<Order>(createOrderDto);
             _orderService.TAdd(value);
+
+            if (IsActiveStatus(value.OrderStatusID))
+            {
+                _menuTableService.TChangeMenuTableStatusToTrue(table.MenuTableID);
+            }
+
             return Ok(value.OrderID);
         }
 
@@ -51,7 +70,14 @@ namespace SignalRApi.Controllers
                 return NotFound();
             }
 
+            var table = FindTable(value.TableNumber);
             _orderService.TDelete(value);
+
+            if (table != null && !HasAnotherActiveOrder(value.TableNumber, value.OrderID))
+            {
+                _menuTableService.TChangeMenuTableStatusToFalse(table.MenuTableID);
+            }
+
             return Ok("Sipariş silindi");
         }
 
@@ -70,10 +96,50 @@ namespace SignalRApi.Controllers
                 return NotFound();
             }
 
+            var targetTable = FindTable(updateOrderDto.TableNumber);
+            if (targetTable == null)
+            {
+                return BadRequest("Seçilen masa bulunamadı.");
+            }
+
+            var tableChanged = !string.Equals(existingOrder.TableNumber, updateOrderDto.TableNumber, StringComparison.OrdinalIgnoreCase);
+            if (tableChanged && IsActiveStatus(updateOrderDto.OrderStatusID) && targetTable.Status)
+            {
+                return Conflict("Seçilen masa dolu. Lütfen boş bir masa seçin.");
+            }
+
             var value = _mapper.Map(updateOrderDto, existingOrder);
             _orderService.TUpdate(value);
+
+            if (IsActiveStatus(value.OrderStatusID))
+            {
+                _menuTableService.TChangeMenuTableStatusToTrue(targetTable.MenuTableID);
+            }
+            else if (IsFinalStatus(value.OrderStatusID) && !HasAnotherActiveOrder(value.TableNumber, value.OrderID))
+            {
+                _menuTableService.TChangeMenuTableStatusToFalse(targetTable.MenuTableID);
+            }
+
             return Ok("Sipariş güncellendi");
         }
+
+        private SignalR.EntityLayer.Entities.MenuTable? FindTable(string? tableName)
+        {
+            return _menuTableService.TGetListAll().FirstOrDefault(table =>
+                string.Equals(table.Name, tableName?.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
+        private bool HasAnotherActiveOrder(string? tableName, int excludedOrderId)
+        {
+            return _orderService.TGetListAll().Any(order =>
+                order.OrderID != excludedOrderId &&
+                string.Equals(order.TableNumber, tableName, StringComparison.OrdinalIgnoreCase) &&
+                IsActiveStatus(order.OrderStatusID));
+        }
+
+        private static bool IsActiveStatus(int? statusId) => statusId is 1 or 2 or 3;
+
+        private static bool IsFinalStatus(int? statusId) => statusId is 4 or 5;
 
         [HttpGet("{id}")]
         public IActionResult GetOrder(int id)

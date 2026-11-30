@@ -235,6 +235,14 @@ namespace SignalRWebUI.Controllers
             }
 
             ViewBag.Error = "Sipariş oluşturulamadı.";
+            if (response.Content != null)
+            {
+                var apiError = await response.Content.ReadAsStringAsync();
+                if (!string.IsNullOrWhiteSpace(apiError))
+                {
+                    ViewBag.Error = apiError.Trim('"');
+                }
+            }
             model.Products = products;
             await LoadMenuTablesAsync(model.Order.TableNumber);
             await LoadOrderStatusesAsync(model.Order.OrderStatusID);
@@ -409,6 +417,14 @@ namespace SignalRWebUI.Controllers
             }
 
             ViewBag.Error = "Sipariş güncellenemedi.";
+            if (response.Content != null)
+            {
+                var apiError = await response.Content.ReadAsStringAsync();
+                if (!string.IsNullOrWhiteSpace(apiError))
+                {
+                    ViewBag.Error = apiError.Trim('"');
+                }
+            }
             model.Products = products;
             await LoadMenuTablesAsync(model.Order.TableNumber);
             await LoadOrderStatusesAsync(model.Order.OrderStatusID);
