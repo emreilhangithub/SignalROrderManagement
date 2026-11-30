@@ -8,98 +8,73 @@ SignalR teknolojisi sayesinde anlık bildirim, mesajlaşma, sepet işlemleri, ma
 
 Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve sürdürülebilir kod geliştirme yaklaşımları gözetilmiştir.
 
-# 📸 Proje 	Kapağı
-![Ana Sayfa](Images/Linkedin/01-linkedinkapak.png)
+# 📸 Proje Kapağı
 
-# 📸 Projeden Görseller
+<p align="center"><img src="Images/Linkedin/01-linkedinkapak.png" alt="SignalR Restaurant" width="100%"></p>
 
-## 🖥️ Müşteri Arayüzü
+# 📸 Proje Görselleri
 
-### 🏠 Ana Sayfa
-![Ana Sayfa](Images/DefaultUI/anasayfa.png)
+<details>
+<summary>🖥️ Müşteri Arayüzü</summary>
 
-### 🎉 Kampanyalar
-![Kampanyalar](Images/DefaultUI/kampanyalar.png)
+| Ana Sayfa | Kampanyalar |
+|---|---|
+| <img src="Images/DefaultUI/anasayfa.png" width="420"> | <img src="Images/DefaultUI/kampanyalar.png" width="420"> |
 
-### ⭐ Öne Çıkan Ürünler
-![Öne Çıkanlar](Images/DefaultUI/onecikanlar.png)
+| Öne Çıkanlar | Referanslar |
+|---|---|
+| <img src="Images/DefaultUI/onecikanlar.png" width="420"> | <img src="Images/DefaultUI/referanslar.png" width="420"> |
 
-### 💬 Referanslar
-![Referanslar](Images/DefaultUI/referanslar.png)
+| Masa Seçimi | Masa Seçimi Sonrası |
+|---|---|
+| <img src="Images/DefaultUI/masasecimiyapilmadi.png" width="420"> | <img src="Images/DefaultUI/masasecimiyapildi.png" width="420"> |
 
-### 🪑 Masa Seçimi
-![Masalar](Images/DefaultUI/masasecimiyapilmadi.png)
+| Menü | Rezervasyon |
+|---|---|
+| <img src="Images/DefaultUI/menu.png" width="420"> | <img src="Images/DefaultUI/rezervasyon.png" width="420"> |
 
-### 🪑 Masa Seçimi Yapıldıktan Sonra
-![Masalar](Images/DefaultUI/masasecimiyapildi.png)
+| Sepet | İletişim |
+|---|---|
+| <img src="Images/DefaultUI/sepet.png" width="420"> | <img src="Images/DefaultUI/iletisim.png" width="420"> |
 
-### 🍔 Menü
-![Menü](Images/DefaultUI/menu.png)
+<p align="center"><img src="Images/DefaultUI/anlikmesajlasma.png" width="700" alt="Anlık mesajlaşma"></p>
+</details>
 
-### 📅 Rezervasyon
-![Rezervasyon](Images/DefaultUI/rezervasyon.png)
+<details>
+<summary>⚙️ Yönetim Paneli</summary>
 
-### 🛒 Sepet
-![Sepet](Images/DefaultUI/sepet.png)
+| Admin Giriş | Dashboard |
+|---|---|
+| <img src="Images/AdminUI/giris.png" width="420"> | <img src="Images/AdminUI/anasayfa.png" width="420"> |
 
-### 📞 İletişim
-![İletişim](Images/DefaultUI/iletisim.png)
+| Masa QR Listesi | QR Kod Oluşturma |
+|---|---|
+| <img src="Images/AdminUI/qrcodelistesi.png" width="420"> | <img src="Images/AdminUI/qrcodeolusturma.png" width="420"> |
 
-### 💬 Anlık Mesajlaşma
-![Anlık Mesajlaşma](Images/DefaultUI/anlikmesajlasma.png)
+| Sipariş Listesi | Sipariş Detayları |
+|---|---|
+| <img src="Images/AdminUI/siparisler.png" width="420"> | <img src="Images/AdminUI/siparisdetay.png" width="420"> |
 
----
+| Sipariş Ekleme | Sipariş Güncelleme |
+|---|---|
+| <img src="Images/AdminUI/siparisekleme.png" width="420"> | <img src="Images/AdminUI/siparisguncelleme.png" width="420"> |
 
-## ⚙️ Yönetim Paneli
+| İndirimler | İstatistikler |
+|---|---|
+| <img src="Images/AdminUI/indirimkuponu.png" width="420"> | <img src="Images/AdminUI/istatistik.png" width="420"> |
 
-### 🔐 Admin Giriş Ekranı
-![Giriş](Images/AdminUI/giris.png)
+| Durumlar | Bildirimler |
+|---|---|
+| <img src="Images/AdminUI/durumlar.png" width="420"> | <img src="Images/AdminUI/bildirim.png" width="420"> |
+</details>
 
-### 📊 Admin Dashboard
-![Dashboard](Images/AdminUI/anasayfa.png)
+<details>
+<summary>🏗️ Proje Mimarisi ve Veritabanı</summary>
 
-### 📱 Masa QR Kod Listesi
-![QR Kod](Images/AdminUI/qrcodelistesi.png)
-
-### 📱 Masa QR Kod Oluşturma
-![QR Kod](Images/AdminUI/qrcodeolusturma.png)
-
-### 🔔 Sipariş Listesi
-![Siparis](Images/AdminUI/siparisler.png)
-
-### 🔔 Sipariş Detayları
-![Siparis](Images/AdminUI/siparisdetay.png)
-
-### 🔔 Sipariş Ekleme
-![Siparis](Images/AdminUI/siparisekleme.png)
-
-### 🔔 Sipariş Güncelleme
-![Siparis](Images/AdminUI/siparisguncelleme.png)
-
-### 🎉 İndirim Listesi
-![İndirimKuponu](Images/AdminUI/indirimkuponu.png)
-
-### 📋 Durumlar
-![Durumlar](Images/AdminUI/durumlar.png)
-
-### 📈 İstatistikler
-![İstatistikler](Images/AdminUI/istatistik.png)
-
-### 🔔 Bildirim Yönetimi
-![Bildirimler](Images/AdminUI/bildirim.png)
-
----
-
-## 🏗️ Proje Mimarisi ve Veritabanı
-
-### 🔌 API Katmanı
-![API Katmanı](Images/api.png)
-
-### 🧱 Katmanlı Mimari
-![Katmanlı Mimari](Images/katmanlar.png)
-
-### 🗄️ SQL Veritabanı
-![SQL Veritabanı](Images/sql.png)
+| API Katmanı | Katmanlı Mimari | SQL Veritabanı |
+|---|---|---|
+| <img src="Images/api.png" width="280"> | <img src="Images/katmanlar.png" width="280"> | <img src="Images/sql.png" width="280"> |
+</details>
 
 ---
 
