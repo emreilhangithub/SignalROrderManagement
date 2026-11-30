@@ -33,8 +33,8 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 ### 📅 Rezervasyon
 ![Rezervasyon](Images/DefaultUI/rezervasyon.png)
 
-### 🛒 Sipariş
-![Sipariş](Images/DefaultUI/siparis.png)
+### 🛒 Sepet
+![Sepet](Images/DefaultUI/sepet.png)
 
 ### 📞 İletişim
 ![İletişim](Images/DefaultUI/iletisim.png)
@@ -54,6 +54,18 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 
 ### 🔔 Bildirim Yönetimi
 ![Bildirimler](Images/AdminUI/bildirim.png)
+
+### 🔔 Sipariş Listesi
+![Bildirimler](Images/AdminUI/siparisler.png)
+
+### 🔔 Sipariş Detayları
+![Bildirimler](Images/AdminUI/siparisdetay.png)
+
+### 🔔 Sipariş Ekleme
+![Bildirimler](Images/AdminUI/siparisekleme.png)
+
+### 🔔 Sipariş Güncelleme
+![Bildirimler](Images/AdminUI/siparisguncelleme.png)
 
 ### 📋 Durumlar
 ![Durumlar](Images/AdminUI/durumlar.png)
@@ -239,9 +251,7 @@ Proje tamamlanmış bir eğitim uygulaması olmakla birlikte, gerçek bir restor
 
 **Planlanan geliştirmeler:**
 
-- Gelişmiş sipariş ve sipariş geçmişi yönetimi
 - Kupon ve kampanya sisteminin tamamlanması
-- Admin sipariş yönetimi
 - Sipariş, rezervasyon ve mesajlar için e-posta/bildirim otomasyonu
 - Ürün değerlendirme ve müşteri yorumları
 - Türkçe yemek tarifi yönetimi
