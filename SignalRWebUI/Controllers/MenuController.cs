@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using SignalRWebUI.Dtos.BasketDtos;
+using SignalRWebUI.Dtos.MenuTableDtos;
 using SignalRWebUI.Dtos.ProductDtos;
 using System.Text;
 
@@ -30,11 +31,27 @@ namespace SignalRWebUI.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> AddBasket(int id, int menuTableId)
+        public async Task<IActionResult> AddBasket(int id)
         {
-            if (menuTableId == 0)
+            if (!int.TryParse(Request.Cookies["SelectedMenuTableId"], out var menuTableId) || menuTableId <= 0)
             {
-                return BadRequest("MenuTableId 0 geliyor.");
+                return BadRequest("Ürün eklemeden önce lütfen bir masa seçin.");
+            }
+
+            var client = _httpClientFactory.CreateClient();
+            var tableResponse = await client.GetAsync($"https://localhost:7253/api/MenuTables/{menuTableId}");
+            if (!tableResponse.IsSuccessStatusCode)
+            {
+                Response.Cookies.Delete("SelectedMenuTableId");
+                return BadRequest("Masa seçiminizin süresi dolmuş. Lütfen tekrar masa seçin.");
+            }
+
+            var tableJson = await tableResponse.Content.ReadAsStringAsync();
+            var selectedTable = JsonConvert.DeserializeObject<ResultMenuTableDto>(tableJson);
+            if (selectedTable == null || selectedTable.MenuTableID != menuTableId)
+            {
+                Response.Cookies.Delete("SelectedMenuTableId");
+                return BadRequest("Masa seçiminiz geçersiz. Lütfen tekrar masa seçin.");
             }
 
             CreateBasketDto createBasketDto = new CreateBasketDto
@@ -43,22 +60,16 @@ namespace SignalRWebUI.Controllers
                 MenuTableID = menuTableId // Gelen MenuTableID burada kullanılıyor
             };
 
-            var client = _httpClientFactory.CreateClient();
             var jsonData = JsonConvert.SerializeObject(createBasketDto);
             StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
             var responseMessage = await client.PostAsync("https://localhost:7253/api/Basket", stringContent);
 
-            var client2 = _httpClientFactory.CreateClient();
-            //var jsonData2 = JsonConvert.SerializeObject(updateCategoryDto);
-            //StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            await client2.GetAsync("https://localhost:7253/api/MenuTables/ChangeMenuTableStatusToTrue?id=" + menuTableId);
-
             if (responseMessage.IsSuccessStatusCode)
             {
-                return RedirectToAction("Index");
+                return Ok();
             }
 
-            return Json(createBasketDto);
+            return StatusCode((int)responseMessage.StatusCode, "Ürün sepete eklenemedi. Lütfen tekrar deneyin.");
         }
 
 

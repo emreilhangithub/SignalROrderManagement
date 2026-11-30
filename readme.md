@@ -27,8 +27,11 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 ### 💬 Referanslar
 ![Referanslar](Images/DefaultUI/referanslar.png)
 
-### 🪑 Masalar
-![Masalar](Images/DefaultUI/masalar.png)
+### 🪑 Masa Seçimi
+![Masalar](Images/DefaultUI/masasecimiyapilmadi.png)
+
+### 🪑 Masa Seçimi Yapıldıktan Sonra
+![Masalar](Images/DefaultUI/masasecimiyapildi.png)
 
 ### 🍔 Menü
 ![Menü](Images/DefaultUI/menu.png)

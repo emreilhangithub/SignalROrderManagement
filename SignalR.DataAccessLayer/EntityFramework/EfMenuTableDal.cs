@@ -1,4 +1,5 @@
 ﻿using SignalR.DataAccessLayer.Abstract;
+using Microsoft.EntityFrameworkCore;
 using SignalR.DataAccessLayer.Concrete;
 using SignalR.DataAccessLayer.Repositories;
 using SignalR.EntityLayer.Entities;
@@ -15,6 +16,11 @@ namespace SignalR.DataAccessLayer.EntityFramework
         {
             using var context = new SignalRContext();
             var value = context.MenuTables.Where(x => x.MenuTableID == id).FirstOrDefault();
+            if (value == null)
+            {
+                return;
+            }
+
             value.Status = false;
             context.SaveChanges();
         }
@@ -25,6 +31,15 @@ namespace SignalR.DataAccessLayer.EntityFramework
             var value = context.MenuTables.Where(x => x.MenuTableID == id).FirstOrDefault();
             value.Status = true;
             context.SaveChanges();
+        }
+
+        public bool TryOccupyMenuTable(int id)
+        {
+            using var context = new SignalRContext();
+            var affectedRows = context.Database.ExecuteSqlInterpolated(
+                $"UPDATE MenuTables SET Status = {true} WHERE MenuTableID = {id} AND Status = {false}");
+
+            return affectedRows == 1;
         }
 
         public int MenuTableCount()

@@ -54,7 +54,37 @@ namespace SignalRApi.Controllers
         public IActionResult GetMenuTable(int id)
         {
             var value = _menuTableService.TGetByID(id);
+            if (value == null)
+            {
+                return NotFound();
+            }
+
             return Ok(_mapper.Map<GetMenuTableDto>(value));
+        }
+
+        [HttpPost("{id}/occupy")]
+        public IActionResult OccupyMenuTable(int id)
+        {
+            if (_menuTableService.TTryOccupyMenuTable(id))
+            {
+                return NoContent();
+            }
+
+            return _menuTableService.TGetByID(id) == null
+                ? NotFound("Masa bulunamadı.")
+                : Conflict("Bu masa başka bir müşteri tarafından seçilmiş.");
+        }
+
+        [HttpPost("{id}/release")]
+        public IActionResult ReleaseMenuTable(int id)
+        {
+            if (_menuTableService.TGetByID(id) == null)
+            {
+                return NotFound("Masa bulunamadı.");
+            }
+
+            _menuTableService.TChangeMenuTableStatusToFalse(id);
+            return NoContent();
         }
 
         [HttpGet("ChangeMenuTableStatusToTrue")]

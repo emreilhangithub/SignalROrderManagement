@@ -27,6 +27,11 @@ namespace SignalR.BusinessLayer.Concrete
             _menuTableDal.ChangeMenuTableStatusToTrue(id);
         }
 
+        public bool TTryOccupyMenuTable(int id)
+        {
+            return _menuTableDal.TryOccupyMenuTable(id);
+        }
+
         public void TDelete(MenuTable entity)
         {
             _menuTableDal.Delete(entity);

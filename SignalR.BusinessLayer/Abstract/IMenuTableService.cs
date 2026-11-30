@@ -7,5 +7,6 @@ namespace SignalR.BusinessLayer.Abstract
         int TMenuTableCount();
         void TChangeMenuTableStatusToTrue(int id);
         void TChangeMenuTableStatusToFalse(int id);
+        bool TTryOccupyMenuTable(int id);
     }
 }

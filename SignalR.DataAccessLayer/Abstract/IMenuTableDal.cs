@@ -7,5 +7,6 @@ namespace SignalR.DataAccessLayer.Abstract
         int MenuTableCount();
         void ChangeMenuTableStatusToTrue(int id);
         void ChangeMenuTableStatusToFalse(int id);
+        bool TryOccupyMenuTable(int id);
     }
 }

@@ -1,0 +1,61 @@
+@model CustomerTableWidgetViewModel
+
+<aside id="customerTableWidget" class="customer-table-widget" aria-live="polite" aria-label="Masa ve sipariş durumu">
+    <button type="button" class="customer-table-widget__collapse" aria-label="Masa kartını gizle" title="Gizle" onclick="hideCustomerTableWidget()">
+        <span aria-hidden="true">⌄</span>
+    </button>
+    @if (!Model.HasSelectedTable)
+    {
+        <div class="customer-table-widget__heading">
+            <span class="customer-table-widget__eyebrow">SİPARİŞE BAŞLA</span>
+            <h2>Önce masanı seç</h2>
+        </div>
+        <div class="customer-table-widget__body">
+            <p>Siparişini doğru masaya ulaştırmamız için masa seçimiyle başlayalım.</p>
+            <a class="customer-table-widget__primary" href="/CustomerTable/CustomerTableList/">
+                Masaları Gör
+                <span aria-hidden="true">→</span>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="customer-table-widget__heading customer-table-widget__heading--selected">
+            <span class="customer-table-widget__eyebrow">SEÇİLİ MASA</span>
+            <h2>@Model.TableName</h2>
+        </div>
+        <div class="customer-table-widget__body">
+            <p>Sepetine eklediğin ürünler bu masanın siparişine bağlanacak.</p>
+            <a class="customer-table-widget__primary" href="/Menu/Index/@Model.MenuTableID">
+                Menüyü Aç
+                <span aria-hidden="true">→</span>
+            </a>
+            <form method="post" action="/CustomerTable/LeaveTable" class="customer-table-widget__leave-form"
+                  onsubmit="return confirm('Masa seçiminizi bitirip bekleyen sepetinizi temizlemek istiyor musunuz?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="customer-table-widget__leave">Masadan Kalk</button>
+            </form>
+        </div>
+    }
+</aside>
+
+<button id="customerTableWidgetShow" type="button" class="customer-table-widget-show" aria-label="Masa seçimi kartını tekrar göster" title="Masa seçimini göster" onclick="showCustomerTableWidget()" hidden>
+    <span class="customer-table-widget-show__icon" aria-hidden="true">🪑</span>
+    <span class="customer-table-widget-show__label">Masa Seçimi</span>
+</button>
+
+<script>
+    (function () {
+        var widget = document.getElementById("customerTableWidget");
+        var showButton = document.getElementById("customerTableWidgetShow");
+
+        function setHidden(hidden) {
+            widget.classList.toggle("is-hidden", hidden);
+            showButton.hidden = !hidden;
+        }
+
+        window.hideCustomerTableWidget = function () { setHidden(true); };
+        window.showCustomerTableWidget = function () { setHidden(false); };
+
+    })();
+</script>
