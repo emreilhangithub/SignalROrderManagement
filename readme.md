@@ -14,7 +14,7 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 
 # 📸 Proje Görselleri
 
-<details>
+<details open>
 <summary>🖥️ Müşteri Arayüzü</summary>
 
 | Ana Sayfa | Kampanyalar |
@@ -40,7 +40,7 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 <p align="center"><img src="Images/DefaultUI/anlikmesajlasma.png" width="700" alt="Anlık mesajlaşma"></p>
 </details>
 
-<details>
+<details open>
 <summary>⚙️ Yönetim Paneli</summary>
 
 | Admin Giriş | Dashboard |
@@ -68,7 +68,7 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 | <img src="Images/AdminUI/durumlar.png" width="420"> | <img src="Images/AdminUI/bildirim.png" width="420"> |
 </details>
 
-<details>
+<details open>
 <summary>🏗️ Proje Mimarisi ve Veritabanı</summary>
 
 | API Katmanı | Katmanlı Mimari | SQL Veritabanı |
