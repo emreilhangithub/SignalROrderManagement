@@ -18,6 +18,10 @@
 						<div class="card-title">Masa Listesi</div>
 					</div>
 					<div class="card-body">
+						@if (TempData["Error"] != null)
+						{
+							<div class="alert alert-warning">@TempData["Error"]</div>
+						}
 						<div class="card-sub">
 							Masalar ile ilgili işlemleri aşağıdan gerçekleştirebilirsiniz.
 						</div>
@@ -28,6 +32,7 @@
 									<th scope="col">Masa Adı</th>
 									<th scope="col">Sil</th>
 									<th scope="col">Güncelle</th>
+									<th scope="col">QR Kod</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -39,6 +44,17 @@
 										<td>@item.Name</td>
 										<td><a href="/MenuTables/DeleteMenuTable/@item.MenuTableID" class="btn btn-outline-danger">Sil</a></td>
 										<td><a href="/MenuTables/UpdateMenuTable/@item.MenuTableID" class="btn btn-outline-success">Güncelle</a></td>
+										<td>
+										@if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+										{
+											<a href="@item.ImageUrl" target="_blank"><img src="@item.ImageUrl" alt="@item.Name QR kodu" style="width:48px;height:48px;object-fit:contain;border:1px solid #ddd;border-radius:4px;" /></a>
+											<a href="@item.ImageUrl" target="_blank" class="btn btn-outline-dark">Görüntüle</a>
+										}
+										else
+										{
+											<span class="text-muted">QR yolu veya dosyası yok</span>
+										}
+										</td>
 									</tr>
 								}
 							</tbody>

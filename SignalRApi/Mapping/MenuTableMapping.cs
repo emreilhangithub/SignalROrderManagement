@@ -9,6 +9,7 @@ namespace SignalRApi.Mapping
         public MenuTableMapping()
         {
             CreateMap<MenuTable, ResultMenuTableDto>();
+            CreateMap<CreateMenuTableDto, MenuTable>();
             CreateMap<MenuTable, CreateMenuTableDto>();
             CreateMap<MenuTable, UpdateMenuTableDto>();
             CreateMap<MenuTable, GetMenuTableDto>();

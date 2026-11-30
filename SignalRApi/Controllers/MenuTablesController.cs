@@ -32,9 +32,11 @@ namespace SignalRApi.Controllers
         public IActionResult CreateMenuTable(CreateMenuTableDto createMenuTableDto)
         {
             createMenuTableDto.Status = false;
+            // QR kodu masa kaydından hemen sonra üretileceği için ilk kayıtta boş yol kullanılır.
+            createMenuTableDto.ImageUrl ??= string.Empty;
             var value = _mapper.Map<MenuTable>(createMenuTableDto);
             _menuTableService.TAdd(value);
-            return Ok("Masa Başarılı Bir Şekilde Eklendi");
+            return Ok(value.MenuTableID);
         }
         [HttpDelete("{id}")]
         public IActionResult DeleteMenuTable(int id)
@@ -46,7 +48,11 @@ namespace SignalRApi.Controllers
         [HttpPut]
         public IActionResult UpdateMenuTable(UpdateMenuTableDto updateMenuTableDto)
         {
-            var value = _mapper.Map<MenuTable>(updateMenuTableDto);
+            var value = _menuTableService.TGetByID(updateMenuTableDto.MenuTableID);
+            if (value == null) return NotFound();
+            value.Name = updateMenuTableDto.Name;
+            value.Status = updateMenuTableDto.Status;
+            value.ImageUrl = updateMenuTableDto.ImageUrl;
             _menuTableService.TUpdate(value);
             return Ok("Masa Bilgisi Güncellendi");
         }

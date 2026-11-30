@@ -58,8 +58,11 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 ### 📊 Admin Dashboard
 ![Dashboard](Images/AdminUI/anasayfa.png)
 
-### 🔔 Bildirim Yönetimi
-![Bildirimler](Images/AdminUI/bildirim.png)
+### 📱 Masa QR Kod Listesi
+![QR Kod](Images/AdminUI/qrcodelistesi.png)
+
+### 📱 Masa QR Kod Oluşturma
+![QR Kod](Images/AdminUI/qrcodeolusturma.png)
 
 ### 🔔 Sipariş Listesi
 ![Siparis](Images/AdminUI/siparisler.png)
@@ -82,8 +85,8 @@ Proje geliştirme sürecinde SOLID prensipleri, nesne yönelimli programlama ve 
 ### 📈 İstatistikler
 ![İstatistikler](Images/AdminUI/istatistik.png)
 
-### 📱 Masa QR Kod Oluşturma
-![QR Kod](Images/AdminUI/qrcodeolusturma.png)
+### 🔔 Bildirim Yönetimi
+![Bildirimler](Images/AdminUI/bildirim.png)
 
 ---
 

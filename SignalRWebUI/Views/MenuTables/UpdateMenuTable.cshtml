@@ -13,7 +13,7 @@
                 <form method="post">
                     <div class="card">
                         <div class="card-header">
-                            <div class="card-title">Yeni Masa Girişi</div>
+                            <div class="card-title">Masa Güncelleme</div>
                         </div>
                         <div class="card-body">
                             <input type="hidden" asp-for="MenuTableID" />
@@ -21,9 +21,23 @@
                                 <label for="name">Masa Adını Giriniz</label>
                                 <input type="text" class="form-control" asp-for="Name" id="name">
                             </div>
+                            <div class="form-group mt-4">
+                                <label>Masaya Ait QR Kod</label><br />
+                                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                                {
+                                    <a href="@Model.ImageUrl" target="_blank">
+                                        <img src="@Model.ImageUrl" alt="@Model.Name QR kodu" style="width:260px;height:260px;object-fit:contain;border:1px solid #dee2e6;border-radius:8px;padding:10px;background:#fff;" />
+                                    </a>
+                                }
+                                else
+                                {
+                                    <div class="text-muted">Bu masa için henüz QR kod oluşturulmamış.</div>
+                                }
+                            </div>
                         </div>
                         <div class="card-action">
-                            <button class="btn btn-primary">Masayı Ekle</button>
+                            <button class="btn btn-primary">Masayı Güncelle</button>
+                            <a href="/MenuTables/GenerateQrCode/@Model.MenuTableID" class="btn btn-outline-info">QR Kodunu Yenile</a>
                         </div>
                     </div>
                 </form>
