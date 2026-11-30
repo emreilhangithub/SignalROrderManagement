@@ -18,10 +18,50 @@ namespace SignalRWebUI.Controllers
         }
         public async Task<IActionResult> Index(int id)
         {
-            ViewBag.v = id; // Burada MenuTableId değerini ayarlıyoruz
-                            // TempData["x"] = id; // Eğer bunu kullanıyorsanız
-
             var client = _httpClientFactory.CreateClient();
+            var tableResponse = await client.GetAsync($"https://localhost:7253/api/MenuTables/{id}");
+            if (!tableResponse.IsSuccessStatusCode)
+                return RedirectToAction("CustomerTableList", "CustomerTable");
+
+            var table = JsonConvert.DeserializeObject<ResultMenuTableDto>(await tableResponse.Content.ReadAsStringAsync());
+            if (table == null) return RedirectToAction("CustomerTableList", "CustomerTable");
+
+            var hasSelectedTable = int.TryParse(Request.Cookies["SelectedMenuTableId"], out var selectedTableId) && selectedTableId > 0;
+            if (hasSelectedTable && selectedTableId != id)
+            {
+                TempData["CustomerTableError"] = "Başka bir masaya geçmeden önce mevcut masanızdan kalkın.";
+                return RedirectToAction("CustomerTableList", "CustomerTable");
+            }
+
+            if (!hasSelectedTable)
+            {
+                if (table.Status)
+                {
+                    TempData["CustomerTableError"] = "Bu masa şu anda dolu. Lütfen başka bir masa seçin.";
+                    return RedirectToAction("CustomerTableList", "CustomerTable");
+                }
+
+                var occupyResponse = await client.PostAsync($"https://localhost:7253/api/MenuTables/{id}/occupy", content: null);
+                if (!occupyResponse.IsSuccessStatusCode)
+                {
+                    TempData["CustomerTableError"] = "Bu masa az önce başka bir müşteri tarafından seçildi.";
+                    return RedirectToAction("CustomerTableList", "CustomerTable");
+                }
+
+                Response.Cookies.Append("SelectedMenuTableId", id.ToString(), new CookieOptions
+                {
+                    HttpOnly = true,
+                    IsEssential = true,
+                    SameSite = SameSiteMode.Lax,
+                    Secure = Request.IsHttps
+                });
+
+                // Cookie aynı HTTP yanıtında ViewComponent tarafından okunamaz;
+                // bir kez yönlendirerek menüyü seçili masa bilgisiyle yeniden yükle.
+                return RedirectToAction(nameof(Index), new { id });
+            }
+
+            ViewBag.v = id;
             var responseMessage = await client.GetAsync("https://localhost:7253/api/Product/ProductListWithCategory");
             var jsonData = await responseMessage.Content.ReadAsStringAsync();
             var values = JsonConvert.DeserializeObject<List<ResultProductDto>>(jsonData);
