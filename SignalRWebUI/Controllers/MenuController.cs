@@ -18,8 +18,8 @@ namespace SignalRWebUI.Controllers
         }
         public async Task<IActionResult> Index(int id)
         {
-            var client = _httpClientFactory.CreateClient();
-            var tableResponse = await client.GetAsync($"https://localhost:7253/api/MenuTables/{id}");
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            var tableResponse = await client.GetAsync($"api/MenuTables/{id}");
             if (!tableResponse.IsSuccessStatusCode)
                 return RedirectToAction("CustomerTableList", "CustomerTable");
 
@@ -41,7 +41,7 @@ namespace SignalRWebUI.Controllers
                     return RedirectToAction("CustomerTableList", "CustomerTable");
                 }
 
-                var occupyResponse = await client.PostAsync($"https://localhost:7253/api/MenuTables/{id}/occupy", content: null);
+                var occupyResponse = await client.PostAsync($"api/MenuTables/{id}/occupy", content: null);
                 if (!occupyResponse.IsSuccessStatusCode)
                 {
                     TempData["CustomerTableError"] = "Bu masa az önce başka bir müşteri tarafından seçildi.";
@@ -62,7 +62,7 @@ namespace SignalRWebUI.Controllers
             }
 
             ViewBag.v = id;
-            var responseMessage = await client.GetAsync("https://localhost:7253/api/Product/ProductListWithCategory");
+            var responseMessage = await client.GetAsync("api/Product/ProductListWithCategory");
             var jsonData = await responseMessage.Content.ReadAsStringAsync();
             var values = JsonConvert.DeserializeObject<List<ResultProductDto>>(jsonData);
             return View(values);
@@ -78,8 +78,8 @@ namespace SignalRWebUI.Controllers
                 return BadRequest("Ürün eklemeden önce lütfen bir masa seçin.");
             }
 
-            var client = _httpClientFactory.CreateClient();
-            var tableResponse = await client.GetAsync($"https://localhost:7253/api/MenuTables/{menuTableId}");
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            var tableResponse = await client.GetAsync($"api/MenuTables/{menuTableId}");
             if (!tableResponse.IsSuccessStatusCode)
             {
                 Response.Cookies.Delete("SelectedMenuTableId");
@@ -102,7 +102,7 @@ namespace SignalRWebUI.Controllers
 
             var jsonData = JsonConvert.SerializeObject(createBasketDto);
             StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PostAsync("https://localhost:7253/api/Basket", stringContent);
+            var responseMessage = await client.PostAsync("api/Basket", stringContent);
 
             if (responseMessage.IsSuccessStatusCode)
             {

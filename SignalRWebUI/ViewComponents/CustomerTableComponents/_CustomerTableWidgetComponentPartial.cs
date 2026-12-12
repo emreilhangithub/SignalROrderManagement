@@ -8,7 +8,7 @@ namespace SignalRWebUI.ViewComponents.CustomerTableComponents
     public class _CustomerTableWidgetComponentPartial : ViewComponent
     {
         private const string SelectedTableCookieName = "SelectedMenuTableId";
-        private const string MenuTablesApiUrl = "https://localhost:7253/api/MenuTables";
+        private const string MenuTablesApiUrl = "api/MenuTables";
         private readonly IHttpClientFactory _httpClientFactory;
 
         public _CustomerTableWidgetComponentPartial(IHttpClientFactory httpClientFactory)
@@ -28,7 +28,7 @@ namespace SignalRWebUI.ViewComponents.CustomerTableComponents
 
             try
             {
-                var client = _httpClientFactory.CreateClient();
+                var client = _httpClientFactory.CreateClient("SignalRApi");
                 var response = await client.GetAsync($"{MenuTablesApiUrl}/{tableId}");
                 if (!response.IsSuccessStatusCode)
                 {

@@ -172,6 +172,12 @@ Proje geliştirilirken SOLID prensipleri, kod tekrarını azaltma ve sürdürül
 
 Projeyi yerel geliştirme ortamınızda çalıştırmak için aşağıdaki adımları takip edebilirsiniz.
 
+### API adresi yapılandırması
+
+Web arayüzü API istekleri için sabit port adresi kullanmaz. `SignalRWebUI/appsettings.json` içindeki `ApiSettings:BaseUrl` değeri, `SignalRApi` adlı HttpClient'ın temel adresidir. Controller ve ViewComponent çağrıları `CreateClient("SignalRApi")` üzerinden göreli endpoint kullanır.
+
+API portu veya host adresi değişirse kod dosyalarını değiştirmek yerine yalnızca `appsettings.json` içindeki `BaseUrl` değerini güncelleyin. SignalR bağlantıları da aynı ayarı kullanır. Üretim ortamında bu değer environment variable veya `appsettings.Production.json` üzerinden yönetilmelidir.
+
 **1. Repository'yi klonlayın.**
 
 ```bash

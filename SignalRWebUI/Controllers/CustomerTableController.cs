@@ -17,8 +17,8 @@ namespace SignalRWebUI.Controllers
         }
         public async Task<IActionResult> CustomerTableList()
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync("https://localhost:7253/api/MenuTables");
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            var responseMessage = await client.GetAsync("api/MenuTables");
             if (responseMessage.IsSuccessStatusCode)
             {
                 var jsonData = await responseMessage.Content.ReadAsStringAsync();
@@ -37,7 +37,7 @@ namespace SignalRWebUI.Controllers
                         // Önceki akışta masa yalnızca sepete ürün eklenince dolu oluyordu.
                         // Mevcut seçimi, atomik API işlemiyle yeni oturum kuralına taşı.
                         var occupyResponse = await client.PostAsync(
-                            $"https://localhost:7253/api/MenuTables/{selectedTableId}/occupy", content: null);
+                            $"api/MenuTables/{selectedTableId}/occupy", content: null);
                         if (occupyResponse.IsSuccessStatusCode)
                         {
                             selectedTable.Status = true;
@@ -69,7 +69,7 @@ namespace SignalRWebUI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SelectTable(int id)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
 
             if (int.TryParse(Request.Cookies["SelectedMenuTableId"], out var currentTableId) && currentTableId > 0)
             {
@@ -82,7 +82,7 @@ namespace SignalRWebUI.Controllers
                 return RedirectToAction(nameof(CustomerTableList));
             }
 
-            var response = await client.GetAsync($"https://localhost:7253/api/MenuTables/{id}");
+            var response = await client.GetAsync($"api/MenuTables/{id}");
             if (!response.IsSuccessStatusCode)
             {
                 TempData["CustomerTableError"] = "Masa bilgisi alınamadı. Lütfen tekrar deneyin.";
@@ -103,7 +103,7 @@ namespace SignalRWebUI.Controllers
                 return RedirectToAction(nameof(CustomerTableList));
             }
 
-            var occupyResponse = await client.PostAsync($"https://localhost:7253/api/MenuTables/{id}/occupy", content: null);
+            var occupyResponse = await client.PostAsync($"api/MenuTables/{id}/occupy", content: null);
             if (occupyResponse.StatusCode == System.Net.HttpStatusCode.Conflict)
             {
                 TempData["CustomerTableError"] = "Bu masa az önce başka bir müşteri tarafından seçildi. Lütfen başka bir masa seçin.";
@@ -136,10 +136,10 @@ namespace SignalRWebUI.Controllers
                 return RedirectToAction(nameof(CustomerTableList));
             }
 
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             try
             {
-                var tableResponse = await client.GetAsync($"https://localhost:7253/api/MenuTables/{menuTableId}");
+                var tableResponse = await client.GetAsync($"api/MenuTables/{menuTableId}");
                 if (!tableResponse.IsSuccessStatusCode)
                 {
                     TempData["CustomerTableError"] = "Masa doğrulanamadı; masa seçiminiz korunuyor. Lütfen tekrar deneyin.";
@@ -156,7 +156,7 @@ namespace SignalRWebUI.Controllers
                 }
 
                 var basketResponse = await client.GetAsync(
-                    $"https://localhost:7253/api/Basket/BasketListByMenuTableWithProductName?id={menuTableId}");
+                    $"api/Basket/BasketListByMenuTableWithProductName?id={menuTableId}");
                 if (!basketResponse.IsSuccessStatusCode)
                 {
                     TempData["CustomerTableError"] = "Sepet temizlenemedi; masa seçiminiz korunuyor. Lütfen tekrar deneyin.";
@@ -169,7 +169,7 @@ namespace SignalRWebUI.Controllers
 
                 foreach (var basketItem in basketItems.Where(item => item.MenuTableID == menuTableId))
                 {
-                    var deleteResponse = await client.DeleteAsync($"https://localhost:7253/api/Basket/{basketItem.BasketID}");
+                    var deleteResponse = await client.DeleteAsync($"api/Basket/{basketItem.BasketID}");
                     if (!deleteResponse.IsSuccessStatusCode)
                     {
                         TempData["CustomerTableError"] = "Sepet tamamen temizlenemedi; masa seçiminiz korunuyor. Lütfen tekrar deneyin.";
@@ -177,7 +177,7 @@ namespace SignalRWebUI.Controllers
                     }
                 }
 
-                var discountResponse = await client.DeleteAsync($"https://localhost:7253/api/Basket/Discount/{menuTableId}");
+                var discountResponse = await client.DeleteAsync($"api/Basket/Discount/{menuTableId}");
                 if (!discountResponse.IsSuccessStatusCode)
                 {
                     TempData["CustomerTableError"] = "Sepet indirimi temizlenemedi; masa seçiminiz korunuyor. Lütfen tekrar deneyin.";
@@ -185,7 +185,7 @@ namespace SignalRWebUI.Controllers
                 }
 
                 var statusResponse = await client.PostAsync(
-                    $"https://localhost:7253/api/MenuTables/{menuTableId}/release", content: null);
+                    $"api/MenuTables/{menuTableId}/release", content: null);
                 if (!statusResponse.IsSuccessStatusCode)
                 {
                     TempData["CustomerTableError"] = "Masa durumu güncellenemedi. Lütfen tekrar deneyin.";

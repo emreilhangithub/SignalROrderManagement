@@ -19,8 +19,8 @@ namespace SignalRWebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            HttpClient client = new HttpClient();
-            HttpResponseMessage response = await client.GetAsync("https://localhost:7253/api/Contact");
+            HttpClient client = _httpClientFactory.CreateClient("SignalRApi");
+            HttpResponseMessage response = await client.GetAsync("api/Contact");
             response.EnsureSuccessStatusCode();
             string responseBody = await response.Content.ReadAsStringAsync();
             JArray item = JArray.Parse(responseBody);
@@ -33,8 +33,8 @@ namespace SignalRWebUI.Controllers
         public async Task<IActionResult> Index(CreateBookingDto createBookingDto)
         {
 
-            HttpClient client2 = new HttpClient();
-            HttpResponseMessage response = await client2.GetAsync("https://localhost:7253/api/Contact");
+            HttpClient client2 = _httpClientFactory.CreateClient("SignalRApi");
+            HttpResponseMessage response = await client2.GetAsync("api/Contact");
             response.EnsureSuccessStatusCode();
             string responseBody = await response.Content.ReadAsStringAsync();
             JArray item = JArray.Parse(responseBody);
@@ -43,10 +43,10 @@ namespace SignalRWebUI.Controllers
 
             createBookingDto.Description = "b";
 
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var jsonData = JsonConvert.SerializeObject(createBookingDto);
             StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PostAsync("https://localhost:7253/api/Booking", stringContent);
+            var responseMessage = await client.PostAsync("api/Booking", stringContent);
 
 
 

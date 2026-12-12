@@ -1,4 +1,4 @@
-﻿var connection = new signalR.HubConnectionBuilder().withUrl("https://localhost:7253/SignalRHub").build();
+var connection = new signalR.HubConnectionBuilder().withUrl((window.signalRApiBaseUrl || window.location.origin + "/") + "SignalRHub").build();
 document.getElementById("sendbutton").disabled = true;
 
 connection.on("ReceiveMessage", function (user, message) {

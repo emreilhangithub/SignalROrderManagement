@@ -19,8 +19,8 @@ namespace SignalRWebUI.Controllers
         }
         public async Task<IActionResult> Index()
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync("https://localhost:7253/api/MenuTables");
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            var responseMessage = await client.GetAsync("api/MenuTables");
             if (responseMessage.IsSuccessStatusCode)
             {
                 var jsonData = await responseMessage.Content.ReadAsStringAsync();
@@ -47,17 +47,17 @@ namespace SignalRWebUI.Controllers
         public async Task<IActionResult> CreateMenuTable(CreateMenuTableDto createMenuTableDto)
         {
             createMenuTableDto.Status = false;
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var jsonData = JsonConvert.SerializeObject(createMenuTableDto);
             StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PostAsync("https://localhost:7253/api/MenuTables", stringContent);
+            var responseMessage = await client.PostAsync("api/MenuTables", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
                 var idText = await responseMessage.Content.ReadAsStringAsync();
                 var menuTableId = 0;
                 if (!int.TryParse(idText.Trim('"'), out menuTableId))
                 {
-                    var listResponse = await client.GetAsync("https://localhost:7253/api/MenuTables");
+                    var listResponse = await client.GetAsync("api/MenuTables");
                     if (listResponse.IsSuccessStatusCode)
                     {
                         var tables = JsonConvert.DeserializeObject<List<ResultMenuTableDto>>(await listResponse.Content.ReadAsStringAsync()) ?? new();
@@ -83,8 +83,8 @@ namespace SignalRWebUI.Controllers
         }
         public async Task<IActionResult> DeleteMenuTable(int id)
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.DeleteAsync($"https://localhost:7253/api/MenuTables/{id}");
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            var responseMessage = await client.DeleteAsync($"api/MenuTables/{id}");
             if (responseMessage.IsSuccessStatusCode)
             {
                 return RedirectToAction("Index");
@@ -94,14 +94,14 @@ namespace SignalRWebUI.Controllers
 
         public async Task<IActionResult> GenerateQrCode(int id)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             await GenerateQrCodeFile(id, client);
             return RedirectToAction(nameof(Index));
         }
 
         private async Task GenerateQrCodeFile(int id, HttpClient client)
         {
-            var get = await client.GetAsync($"https://localhost:7253/api/MenuTables/{id}");
+            var get = await client.GetAsync($"api/MenuTables/{id}");
             if (!get.IsSuccessStatusCode) return;
             var table = JsonConvert.DeserializeObject<UpdateMenuTableDto>(await get.Content.ReadAsStringAsync());
             if (table == null) return;
@@ -115,14 +115,14 @@ namespace SignalRWebUI.Controllers
             bitmap.Save(filePath, ImageFormat.Png);
             table.ImageUrl = $"/images/MenuTables/{fileName}";
             var content = new StringContent(JsonConvert.SerializeObject(table), Encoding.UTF8, "application/json");
-            var updateResponse = await client.PutAsync("https://localhost:7253/api/MenuTables", content);
+            var updateResponse = await client.PutAsync("api/MenuTables", content);
             if (!updateResponse.IsSuccessStatusCode) return;
         }
         [HttpGet]
         public async Task<IActionResult> UpdateMenuTable(int id)
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync($"https://localhost:7253/api/MenuTables/{id}");
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            var responseMessage = await client.GetAsync($"api/MenuTables/{id}");
             if (responseMessage.IsSuccessStatusCode)
             {
                 var jsonData = await responseMessage.Content.ReadAsStringAsync();
@@ -134,10 +134,10 @@ namespace SignalRWebUI.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateMenuTable(UpdateMenuTableDto updateMenuTableDto)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var jsonData = JsonConvert.SerializeObject(updateMenuTableDto);
             StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PutAsync("https://localhost:7253/api/MenuTables/", stringContent);
+            var responseMessage = await client.PutAsync("api/MenuTables/", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
                 return RedirectToAction("Index");
@@ -148,8 +148,8 @@ namespace SignalRWebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> TableListByStatus()
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync("https://localhost:7253/api/MenuTables");
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            var responseMessage = await client.GetAsync("api/MenuTables");
             if (responseMessage.IsSuccessStatusCode)
             {
                 var jsonData = await responseMessage.Content.ReadAsStringAsync();

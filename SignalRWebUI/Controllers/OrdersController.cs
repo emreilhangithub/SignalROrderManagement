@@ -14,11 +14,11 @@ namespace SignalRWebUI.Controllers
 {
     public class OrdersController : Controller
     {
-        private const string ApiUrl = "https://localhost:7253/api/Orders";
-        private const string MenuTablesApiUrl = "https://localhost:7253/api/MenuTables";
-        private const string OrderStatusesApiUrl = "https://localhost:7253/api/OrderStatuses";
-        private const string ProductsApiUrl = "https://localhost:7253/api/Product/ProductListWithCategory";
-        private const string OrderDetailsApiUrl = "https://localhost:7253/api/OrderDetail";
+        private const string ApiUrl = "api/Orders";
+        private const string MenuTablesApiUrl = "api/MenuTables";
+        private const string OrderStatusesApiUrl = "api/OrderStatuses";
+        private const string ProductsApiUrl = "api/Product/ProductListWithCategory";
+        private const string OrderDetailsApiUrl = "api/OrderDetail";
         private readonly IHttpClientFactory _httpClientFactory;
 
         public OrdersController(IHttpClientFactory httpClientFactory)
@@ -42,7 +42,7 @@ namespace SignalRWebUI.Controllers
                 dateTo = DateTime.Today;
             }
 
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var response = await client.GetAsync(ApiUrl);
             if (!response.IsSuccessStatusCode)
             {
@@ -142,7 +142,7 @@ namespace SignalRWebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> CreateOrders()
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var statusOptions = await GetOrderStatusesAsync(client);
             var model = new CreateOrderViewModel
             {
@@ -158,7 +158,7 @@ namespace SignalRWebUI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateOrders(CreateOrderViewModel model, string? action)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             // Yeni siparişler daima Sipariş Alındı durumunda ve sunucu saatinde oluşturulur.
             model.Order.OrderStatusID = 1;
             model.Order.OrderDate = DateTime.Now;
@@ -193,7 +193,7 @@ namespace SignalRWebUI.Controllers
             var discount = (ResultDiscountDto?)null;
             if (!string.IsNullOrWhiteSpace(model.CouponCode))
             {
-                var discountResponse = await client.GetAsync("https://localhost:7253/api/Discount");
+                var discountResponse = await client.GetAsync("api/Discount");
                 var discounts = JsonConvert.DeserializeObject<List<ResultDiscountDto>>(await discountResponse.Content.ReadAsStringAsync()) ?? new();
                 discount = discounts.FirstOrDefault(x => x.Status && string.Equals(x.Code, model.CouponCode.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (discount == null) ModelState.AddModelError(string.Empty, "Geçersiz veya pasif kupon kodu.");
@@ -311,7 +311,7 @@ namespace SignalRWebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateOrders(int id)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var response = await client.GetAsync($"{ApiUrl}/{id}");
             if (!response.IsSuccessStatusCode)
             {
@@ -352,7 +352,7 @@ namespace SignalRWebUI.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateOrders(UpdateOrderViewModel model, string? action)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             model.OrderDetails ??= new List<CreateOrderDetailLineViewModel>();
             var existingDetails = await GetOrderDetailsAsync(client, model.Order.OrderID);
             var products = await GetProductsAsync(client, includeInactive: true);
@@ -389,7 +389,7 @@ namespace SignalRWebUI.Controllers
             ResultDiscountDto? discount = null;
             if (!string.IsNullOrWhiteSpace(model.CouponCode))
             {
-                var discountResponse = await client.GetAsync("https://localhost:7253/api/Discount");
+                var discountResponse = await client.GetAsync("api/Discount");
                 var discounts = JsonConvert.DeserializeObject<List<ResultDiscountDto>>(await discountResponse.Content.ReadAsStringAsync()) ?? new();
                 discount = discounts.FirstOrDefault(x => x.Status && string.Equals(x.Code, model.CouponCode.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (discount == null) ModelState.AddModelError(string.Empty, "Geçersiz veya pasif kupon kodu.");
@@ -514,7 +514,7 @@ namespace SignalRWebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var orderResponse = await client.GetAsync($"{ApiUrl}/{id}");
             if (!orderResponse.IsSuccessStatusCode)
             {
@@ -528,7 +528,7 @@ namespace SignalRWebUI.Controllers
                 return NotFound();
             }
 
-            var detailsResponse = await client.GetAsync($"https://localhost:7253/api/OrderDetail/ByOrder/{id}");
+            var detailsResponse = await client.GetAsync($"api/OrderDetail/ByOrder/{id}");
             if (!detailsResponse.IsSuccessStatusCode)
             {
                 ViewBag.Error = "Sipariş detayları alınamadı.";
@@ -547,7 +547,7 @@ namespace SignalRWebUI.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteOrders(int id)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var response = await client.DeleteAsync($"{ApiUrl}/{id}");
 
             if (response.IsSuccessStatusCode)
@@ -561,7 +561,7 @@ namespace SignalRWebUI.Controllers
 
         private async Task LoadMenuTablesAsync(int? selectedTableID = null)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var response = await client.GetAsync(MenuTablesApiUrl);
             if (!response.IsSuccessStatusCode)
             {
@@ -602,7 +602,7 @@ namespace SignalRWebUI.Controllers
 
         private async Task LoadOrderStatusesAsync(int? selectedStatusID)
         {
-            var statuses = await GetOrderStatusesAsync(_httpClientFactory.CreateClient());
+            var statuses = await GetOrderStatusesAsync(_httpClientFactory.CreateClient("SignalRApi"));
             SetOrderStatuses(statuses, selectedStatusID);
         }
 

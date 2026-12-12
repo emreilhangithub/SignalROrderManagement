@@ -21,8 +21,8 @@ namespace SignalRWebUI.Controllers
                 return RedirectToAction("CustomerTableList", "CustomerTable");
             }
 
-            var client = _httpClientFactory.CreateClient();
-            var tableResponse = await client.GetAsync($"https://localhost:7253/api/MenuTables/{menuTableId}");
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            var tableResponse = await client.GetAsync($"api/MenuTables/{menuTableId}");
             if (!tableResponse.IsSuccessStatusCode)
             {
                 Response.Cookies.Delete("SelectedMenuTableId");
@@ -37,8 +37,8 @@ namespace SignalRWebUI.Controllers
                 return RedirectToAction("CustomerTableList", "CustomerTable");
             }
 
-            var responseMessage = await client.GetAsync("https://localhost:7253/api/Basket/BasketListByMenuTableWithProductName?id=" + menuTableId);
-            var discountResponse = await client.GetAsync($"https://localhost:7253/api/Basket/DiscountSummary/{menuTableId}");
+            var responseMessage = await client.GetAsync("api/Basket/BasketListByMenuTableWithProductName?id=" + menuTableId);
+            var discountResponse = await client.GetAsync($"api/Basket/DiscountSummary/{menuTableId}");
             if (discountResponse.IsSuccessStatusCode)
                 ViewBag.DiscountSummary = JsonConvert.DeserializeObject<dynamic>(await discountResponse.Content.ReadAsStringAsync());
             if (responseMessage.IsSuccessStatusCode)
@@ -57,16 +57,16 @@ namespace SignalRWebUI.Controllers
         public async Task<IActionResult> ApplyCoupon(string couponCode)
         {
             if (!int.TryParse(Request.Cookies["SelectedMenuTableId"], out var menuTableId)) return RedirectToAction(nameof(Index));
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var content = new StringContent(JsonConvert.SerializeObject(new { code = couponCode }), System.Text.Encoding.UTF8, "application/json");
-            var response = await client.PostAsync($"https://localhost:7253/api/Basket/ApplyDiscount/{menuTableId}", content);
+            var response = await client.PostAsync($"api/Basket/ApplyDiscount/{menuTableId}", content);
             TempData[response.IsSuccessStatusCode ? "BasketSuccess" : "BasketError"] = response.IsSuccessStatusCode ? "Kupon uygulandı." : (await response.Content.ReadAsStringAsync()).Trim('"');
             return RedirectToAction(nameof(Index));
         }
         public async Task<IActionResult> DeleteBasket(int id)
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.DeleteAsync($"https://localhost:7253/api/Basket/{id}");
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            var responseMessage = await client.DeleteAsync($"api/Basket/{id}");
             if (responseMessage.IsSuccessStatusCode)
             {
                 return RedirectToAction(nameof(Index));
@@ -77,8 +77,8 @@ namespace SignalRWebUI.Controllers
         [HttpPost]
         public async Task<IActionResult> ChangeCount(int id, decimal change)
         {
-            var client = _httpClientFactory.CreateClient();
-            await client.PatchAsync($"https://localhost:7253/api/Basket/{id}/count",
+            var client = _httpClientFactory.CreateClient("SignalRApi");
+            await client.PatchAsync($"api/Basket/{id}/count",
                 new StringContent(JsonConvert.SerializeObject(new { Change = change }), System.Text.Encoding.UTF8, "application/json"));
             return RedirectToAction(nameof(Index));
         }
@@ -93,9 +93,9 @@ namespace SignalRWebUI.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("SignalRApi");
             var response = await client.PostAsync(
-                $"https://localhost:7253/api/Basket/CompleteOrder/{menuTableId}", content: null);
+                $"api/Basket/CompleteOrder/{menuTableId}", content: null);
 
             if (response.IsSuccessStatusCode)
             {
